@@ -127,7 +127,7 @@ Un écran assemble des composants ; il ne redéfinit jamais les styles de base.
 
 - `types.ts` : types des paramètres de navigation.
 - `AuthStack` : connexion / inscription (utilisateur non connecté).
-- `MainTabs` : les cinq onglets de l'application connectée.
+- `AppTabs` : les quatre onglets de la partie privée (Découvrir, Mes recettes, Courses, Carnet). Le Profil s'ouvre depuis le header, ce n'est pas un onglet.
 - `RootNavigator` : aiguillage selon la présence d'un `currentUser` (porte d'authentification).
 
 > La navigation complète est le domaine d'Emna. La coquille actuelle est **provisoire** : elle rend les écrans d'authentification atteignables dès la semaine 1 et sera enrichie ensuite.

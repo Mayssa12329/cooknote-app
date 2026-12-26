@@ -1,6 +1,7 @@
 /**
  * Types de navigation de l'application.
- * `RootStackParamList` décrit les deux grands états : authentifié ou non.
+ * `AuthStackParamList` décrit le flux public (authentification) et
+ * `MainTabParamList` le flux privé (les 4 onglets de la partie connectée).
  */
 export type AuthStackParamList = {
   SignIn: undefined;
@@ -12,5 +13,4 @@ export type MainTabParamList = {
   MyRecipes: undefined;
   Shopping: undefined;
   Journal: undefined;
-  Profile: undefined;
 };
