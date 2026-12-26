@@ -1,0 +1,722 @@
+[
+  {
+    "id": "r-001",
+    "title": "Pâtes au thon",
+    "category": "plat",
+    "difficulty": "facile",
+    "durationMin": 20,
+    "servings": 2,
+    "image": "pates-au-thon.jpg",
+    "ingredients": [
+      {
+        "name": "Pâtes",
+        "quantity": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Thon",
+        "quantity": 1,
+        "unit": "boîte"
+      },
+      {
+        "name": "Sauce tomate",
+        "quantity": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Oignon",
+        "quantity": 1,
+        "unit": "pièce"
+      }
+    ],
+    "steps": [
+      "Faire cuire les pâtes dans l'eau salée.",
+      "Faire revenir l'oignon, puis ajouter la sauce tomate et le thon.",
+      "Égoutter les pâtes et les mélanger à la sauce."
+    ]
+  },
+  {
+    "id": "r-002",
+    "title": "Riz au poulet et légumes",
+    "category": "plat",
+    "difficulty": "moyen",
+    "durationMin": 40,
+    "servings": 2,
+    "image": "riz-au-poulet-et-legumes.jpg",
+    "ingredients": [
+      {
+        "name": "Riz",
+        "quantity": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Blanc de poulet",
+        "quantity": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Carotte",
+        "quantity": 1,
+        "unit": "pièce"
+      },
+      {
+        "name": "Petits pois",
+        "quantity": 100,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Couper le poulet et la carotte en dés.",
+      "Faire dorer le poulet puis ajouter les légumes.",
+      "Ajouter le riz et deux fois son volume d'eau.",
+      "Couvrir et laisser cuire 18 minutes."
+    ]
+  },
+  {
+    "id": "r-003",
+    "title": "Omelette au fromage",
+    "category": "plat",
+    "difficulty": "facile",
+    "durationMin": 10,
+    "servings": 1,
+    "image": "omelette-au-fromage.jpg",
+    "ingredients": [
+      {
+        "name": "Œuf",
+        "quantity": 3,
+        "unit": "pièce"
+      },
+      {
+        "name": "Fromage râpé",
+        "quantity": 40,
+        "unit": "g"
+      },
+      {
+        "name": "Beurre",
+        "quantity": 10,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Battre les œufs.",
+      "Faire fondre le beurre et verser les œufs.",
+      "Ajouter le fromage, plier et servir."
+    ]
+  },
+  {
+    "id": "r-004",
+    "title": "Couscous aux légumes",
+    "category": "plat",
+    "difficulty": "difficile",
+    "durationMin": 75,
+    "servings": 4,
+    "image": "couscous-aux-legumes.jpg",
+    "ingredients": [
+      {
+        "name": "Semoule",
+        "quantity": 300,
+        "unit": "g"
+      },
+      {
+        "name": "Courgette",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Carotte",
+        "quantity": 3,
+        "unit": "pièce"
+      },
+      {
+        "name": "Pois chiches",
+        "quantity": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Concentré de tomate",
+        "quantity": 2,
+        "unit": "c. à soupe"
+      }
+    ],
+    "steps": [
+      "Faire revenir le concentré de tomate avec les épices.",
+      "Ajouter les légumes, les pois chiches et de l'eau, puis cuire 40 minutes.",
+      "Cuire la semoule à la vapeur.",
+      "Arroser la semoule de sauce et servir avec les légumes."
+    ]
+  },
+  {
+    "id": "r-005",
+    "title": "Salade méchouia",
+    "category": "entree",
+    "difficulty": "moyen",
+    "durationMin": 35,
+    "servings": 4,
+    "image": "salade-mechouia.jpg",
+    "ingredients": [
+      {
+        "name": "Poivron",
+        "quantity": 3,
+        "unit": "pièce"
+      },
+      {
+        "name": "Tomate",
+        "quantity": 3,
+        "unit": "pièce"
+      },
+      {
+        "name": "Ail",
+        "quantity": 2,
+        "unit": "gousse"
+      },
+      {
+        "name": "Huile d'olive",
+        "quantity": 3,
+        "unit": "c. à soupe"
+      }
+    ],
+    "steps": [
+      "Griller les poivrons et les tomates.",
+      "Les peler et les hacher avec l'ail.",
+      "Assaisonner d'huile d'olive et de sel."
+    ]
+  },
+  {
+    "id": "r-006",
+    "title": "Soupe de lentilles",
+    "category": "entree",
+    "difficulty": "facile",
+    "durationMin": 35,
+    "servings": 4,
+    "image": "soupe-de-lentilles.jpg",
+    "ingredients": [
+      {
+        "name": "Lentilles corail",
+        "quantity": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Carotte",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Oignon",
+        "quantity": 1,
+        "unit": "pièce"
+      },
+      {
+        "name": "Cumin",
+        "quantity": 1,
+        "unit": "c. à café"
+      }
+    ],
+    "steps": [
+      "Faire revenir l'oignon et la carotte.",
+      "Ajouter les lentilles, le cumin et 1 litre d'eau.",
+      "Cuire 25 minutes puis mixer."
+    ]
+  },
+  {
+    "id": "r-007",
+    "title": "Salade de tomates et concombre",
+    "category": "entree",
+    "difficulty": "facile",
+    "durationMin": 10,
+    "servings": 2,
+    "image": "salade-de-tomates-et-concombre.jpg",
+    "ingredients": [
+      {
+        "name": "Tomate",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Concombre",
+        "quantity": 1,
+        "unit": "pièce"
+      },
+      {
+        "name": "Huile d'olive",
+        "quantity": 2,
+        "unit": "c. à soupe"
+      },
+      {
+        "name": "Citron",
+        "quantity": 1,
+        "unit": "pièce"
+      }
+    ],
+    "steps": [
+      "Couper les légumes en dés.",
+      "Assaisonner avec l'huile, le jus de citron et le sel."
+    ]
+  },
+  {
+    "id": "r-008",
+    "title": "Brick à l'œuf",
+    "category": "entree",
+    "difficulty": "moyen",
+    "durationMin": 20,
+    "servings": 2,
+    "image": "brick-a-l-oeuf.jpg",
+    "ingredients": [
+      {
+        "name": "Feuille de brick",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Œuf",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Thon",
+        "quantity": 1,
+        "unit": "boîte"
+      },
+      {
+        "name": "Persil",
+        "quantity": 1,
+        "unit": "bouquet"
+      }
+    ],
+    "steps": [
+      "Garnir chaque feuille de thon et de persil.",
+      "Casser un œuf au centre et plier la feuille.",
+      "Frire 1 à 2 minutes de chaque côté."
+    ]
+  },
+  {
+    "id": "r-009",
+    "title": "Mousse au chocolat",
+    "category": "dessert",
+    "difficulty": "moyen",
+    "durationMin": 20,
+    "servings": 4,
+    "image": "mousse-au-chocolat.jpg",
+    "ingredients": [
+      {
+        "name": "Chocolat noir",
+        "quantity": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Œuf",
+        "quantity": 4,
+        "unit": "pièce"
+      },
+      {
+        "name": "Sucre",
+        "quantity": 30,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Faire fondre le chocolat.",
+      "Ajouter les jaunes d'œufs.",
+      "Monter les blancs avec le sucre et les incorporer délicatement.",
+      "Réfrigérer au moins 3 heures."
+    ]
+  },
+  {
+    "id": "r-010",
+    "title": "Crêpes",
+    "category": "dessert",
+    "difficulty": "facile",
+    "durationMin": 30,
+    "servings": 4,
+    "image": "crepes.jpg",
+    "ingredients": [
+      {
+        "name": "Farine",
+        "quantity": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Œuf",
+        "quantity": 3,
+        "unit": "pièce"
+      },
+      {
+        "name": "Lait",
+        "quantity": 500,
+        "unit": "ml"
+      },
+      {
+        "name": "Beurre",
+        "quantity": 30,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Mélanger la farine et les œufs.",
+      "Ajouter le lait petit à petit puis le beurre fondu.",
+      "Cuire les crêpes dans une poêle chaude."
+    ]
+  },
+  {
+    "id": "r-011",
+    "title": "Gâteau au yaourt",
+    "category": "dessert",
+    "difficulty": "facile",
+    "durationMin": 45,
+    "servings": 6,
+    "image": "gateau-au-yaourt.jpg",
+    "ingredients": [
+      {
+        "name": "Yaourt",
+        "quantity": 1,
+        "unit": "pot"
+      },
+      {
+        "name": "Farine",
+        "quantity": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Sucre",
+        "quantity": 150,
+        "unit": "g"
+      },
+      {
+        "name": "Œuf",
+        "quantity": 3,
+        "unit": "pièce"
+      },
+      {
+        "name": "Huile",
+        "quantity": 80,
+        "unit": "ml"
+      },
+      {
+        "name": "Levure chimique",
+        "quantity": 1,
+        "unit": "sachet"
+      }
+    ],
+    "steps": [
+      "Préchauffer le four à 180 °C.",
+      "Mélanger tous les ingrédients.",
+      "Verser dans un moule et cuire 30 minutes."
+    ]
+  },
+  {
+    "id": "r-012",
+    "title": "Salade de fruits",
+    "category": "dessert",
+    "difficulty": "facile",
+    "durationMin": 15,
+    "servings": 4,
+    "image": "salade-de-fruits.jpg",
+    "ingredients": [
+      {
+        "name": "Pomme",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Banane",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Orange",
+        "quantity": 3,
+        "unit": "pièce"
+      },
+      {
+        "name": "Miel",
+        "quantity": 1,
+        "unit": "c. à soupe"
+      }
+    ],
+    "steps": [
+      "Couper les fruits.",
+      "Ajouter le jus d'une orange et le miel.",
+      "Servir frais."
+    ]
+  },
+  {
+    "id": "r-013",
+    "title": "Porridge à la banane",
+    "category": "petit-dejeuner",
+    "difficulty": "facile",
+    "durationMin": 10,
+    "servings": 1,
+    "image": "porridge-a-la-banane.jpg",
+    "ingredients": [
+      {
+        "name": "Flocons d'avoine",
+        "quantity": 50,
+        "unit": "g"
+      },
+      {
+        "name": "Lait",
+        "quantity": 200,
+        "unit": "ml"
+      },
+      {
+        "name": "Banane",
+        "quantity": 1,
+        "unit": "pièce"
+      }
+    ],
+    "steps": [
+      "Cuire les flocons dans le lait 5 minutes.",
+      "Ajouter la banane en rondelles."
+    ]
+  },
+  {
+    "id": "r-014",
+    "title": "Pain perdu",
+    "category": "petit-dejeuner",
+    "difficulty": "facile",
+    "durationMin": 15,
+    "servings": 2,
+    "image": "pain-perdu.jpg",
+    "ingredients": [
+      {
+        "name": "Pain",
+        "quantity": 4,
+        "unit": "tranche"
+      },
+      {
+        "name": "Œuf",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Lait",
+        "quantity": 150,
+        "unit": "ml"
+      },
+      {
+        "name": "Sucre",
+        "quantity": 20,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Battre les œufs avec le lait et le sucre.",
+      "Tremper le pain.",
+      "Dorer chaque face à la poêle."
+    ]
+  },
+  {
+    "id": "r-015",
+    "title": "Pancakes",
+    "category": "petit-dejeuner",
+    "difficulty": "moyen",
+    "durationMin": 25,
+    "servings": 3,
+    "image": "pancakes.jpg",
+    "ingredients": [
+      {
+        "name": "Farine",
+        "quantity": 200,
+        "unit": "g"
+      },
+      {
+        "name": "Œuf",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Lait",
+        "quantity": 250,
+        "unit": "ml"
+      },
+      {
+        "name": "Sucre",
+        "quantity": 30,
+        "unit": "g"
+      },
+      {
+        "name": "Levure chimique",
+        "quantity": 1,
+        "unit": "sachet"
+      }
+    ],
+    "steps": [
+      "Mélanger les ingrédients secs.",
+      "Ajouter les œufs et le lait.",
+      "Cuire de petites louches de pâte des deux côtés."
+    ]
+  },
+  {
+    "id": "r-016",
+    "title": "Chakchouka",
+    "category": "petit-dejeuner",
+    "difficulty": "facile",
+    "durationMin": 25,
+    "servings": 2,
+    "image": "chakchouka.jpg",
+    "ingredients": [
+      {
+        "name": "Tomate",
+        "quantity": 3,
+        "unit": "pièce"
+      },
+      {
+        "name": "Poivron",
+        "quantity": 2,
+        "unit": "pièce"
+      },
+      {
+        "name": "Œuf",
+        "quantity": 4,
+        "unit": "pièce"
+      },
+      {
+        "name": "Harissa",
+        "quantity": 1,
+        "unit": "c. à café"
+      }
+    ],
+    "steps": [
+      "Faire revenir les poivrons.",
+      "Ajouter les tomates et la harissa, puis laisser mijoter.",
+      "Casser les œufs dessus et couvrir 5 minutes."
+    ]
+  },
+  {
+    "id": "r-017",
+    "title": "Croque-monsieur",
+    "category": "snack",
+    "difficulty": "facile",
+    "durationMin": 15,
+    "servings": 2,
+    "image": "croque-monsieur.jpg",
+    "ingredients": [
+      {
+        "name": "Pain de mie",
+        "quantity": 4,
+        "unit": "tranche"
+      },
+      {
+        "name": "Fromage",
+        "quantity": 2,
+        "unit": "tranche"
+      },
+      {
+        "name": "Jambon de dinde",
+        "quantity": 2,
+        "unit": "tranche"
+      },
+      {
+        "name": "Beurre",
+        "quantity": 10,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Monter les sandwichs.",
+      "Beurrer l'extérieur.",
+      "Dorer à la poêle des deux côtés."
+    ]
+  },
+  {
+    "id": "r-018",
+    "title": "Pizza sur pain",
+    "category": "snack",
+    "difficulty": "facile",
+    "durationMin": 15,
+    "servings": 2,
+    "image": "pizza-sur-pain.jpg",
+    "ingredients": [
+      {
+        "name": "Baguette",
+        "quantity": 1,
+        "unit": "pièce"
+      },
+      {
+        "name": "Sauce tomate",
+        "quantity": 100,
+        "unit": "g"
+      },
+      {
+        "name": "Fromage râpé",
+        "quantity": 80,
+        "unit": "g"
+      },
+      {
+        "name": "Olives",
+        "quantity": 30,
+        "unit": "g"
+      }
+    ],
+    "steps": [
+      "Couper la baguette en deux.",
+      "Garnir de sauce, de fromage et d'olives.",
+      "Passer au four 8 minutes à 200 °C."
+    ]
+  },
+  {
+    "id": "r-019",
+    "title": "Houmous",
+    "category": "snack",
+    "difficulty": "facile",
+    "durationMin": 10,
+    "servings": 4,
+    "image": "houmous.jpg",
+    "ingredients": [
+      {
+        "name": "Pois chiches",
+        "quantity": 250,
+        "unit": "g"
+      },
+      {
+        "name": "Tahin",
+        "quantity": 2,
+        "unit": "c. à soupe"
+      },
+      {
+        "name": "Citron",
+        "quantity": 1,
+        "unit": "pièce"
+      },
+      {
+        "name": "Ail",
+        "quantity": 1,
+        "unit": "gousse"
+      }
+    ],
+    "steps": [
+      "Mixer tous les ingrédients.",
+      "Ajouter un peu d'eau jusqu'à obtenir une texture lisse."
+    ]
+  },
+  {
+    "id": "r-020",
+    "title": "Frites au four",
+    "category": "snack",
+    "difficulty": "moyen",
+    "durationMin": 45,
+    "servings": 3,
+    "image": "frites-au-four.jpg",
+    "ingredients": [
+      {
+        "name": "Pomme de terre",
+        "quantity": 600,
+        "unit": "g"
+      },
+      {
+        "name": "Huile",
+        "quantity": 2,
+        "unit": "c. à soupe"
+      },
+      {
+        "name": "Paprika",
+        "quantity": 1,
+        "unit": "c. à café"
+      }
+    ],
+    "steps": [
+      "Couper les pommes de terre en bâtonnets.",
+      "Les enrober d'huile et de paprika.",
+      "Cuire 35 minutes à 210 °C en les retournant à mi-cuisson."
+    ]
+  }
+]

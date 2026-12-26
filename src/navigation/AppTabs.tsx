@@ -6,9 +6,9 @@
  * Le Profil n'est PAS un onglet : il est accessible depuis l'en-tête, où se
  * trouve aussi le bouton de déconnexion (`LogoutButton`).
  *
- * ⚠️ Coquille provisoire : chaque onglet n'affiche qu'un texte d'attente. Les
- * Stacks imbriqués (Découvrir → Catégorie → Détail, etc.) et le contenu réel
- * seront complétés dans les semaines suivantes.
+ * Les onglets Découvrir et Mes recettes sont pleinement branchés sur le
+ * catalogue (`DiscoverStack`, `MyRecipesStack`). Les onglets Courses et Carnet
+ * restent des écrans d'attente, à compléter dans les semaines suivantes.
  */
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
@@ -19,6 +19,8 @@ import { LogoutButton } from '@/components/molecules';
 import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
 
+import { DiscoverStack } from './DiscoverStack';
+import { MyRecipesStack } from './MyRecipesStack';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -56,21 +58,13 @@ function tabBarIcon(inactive: IconName, active: IconName) {
   };
 }
 
-const DiscoverScreen = createPlaceholderScreen(
-  'Découvrir',
-  'Le catalogue de recettes arrivera ici.',
-);
-const MyRecipesScreen = createPlaceholderScreen(
-  'Mes recettes',
-  'Favoris et recettes créées.',
-);
 const ShoppingScreen = createPlaceholderScreen(
   'Courses',
-  'Votre liste de courses.',
+  'Votre liste de courses arrivera ici.',
 );
 const JournalScreen = createPlaceholderScreen(
   'Carnet',
-  'Les plats que vous avez réalisés.',
+  'Les plats que vous avez réalisés arriveront ici.',
 );
 
 export function AppTabs() {
@@ -92,7 +86,7 @@ export function AppTabs() {
     >
       <Tab.Screen
         name="Discover"
-        component={DiscoverScreen}
+        component={DiscoverStack}
         options={{
           title: 'Découvrir',
           tabBarIcon: tabBarIcon('compass-outline', 'compass'),
@@ -100,7 +94,7 @@ export function AppTabs() {
       />
       <Tab.Screen
         name="MyRecipes"
-        component={MyRecipesScreen}
+        component={MyRecipesStack}
         options={{
           title: 'Recettes',
           tabBarIcon: tabBarIcon('restaurant-outline', 'restaurant'),

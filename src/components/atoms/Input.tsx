@@ -9,6 +9,7 @@ import {
   View,
   type StyleProp,
   type TextInputProps,
+  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 
@@ -20,6 +21,8 @@ export interface InputProps extends Omit<TextInputProps, 'style'> {
   error?: string | null;
   rightAccessory?: React.ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
+  /** Style appliqué directement au champ (ex. hauteur d'un champ multiligne). */
+  inputStyle?: StyleProp<TextStyle>;
 }
 
 export function Input({
@@ -27,6 +30,7 @@ export function Input({
   error,
   rightAccessory,
   containerStyle,
+  inputStyle,
   ...rest
 }: InputProps) {
   const { theme } = useTheme();
@@ -51,7 +55,7 @@ export function Input({
         <TextInput
           {...rest}
           placeholderTextColor={theme.colors.textMuted}
-          style={[styles.input, { color: theme.colors.text }]}
+          style={[styles.input, { color: theme.colors.text }, inputStyle]}
         />
         {rightAccessory}
       </View>

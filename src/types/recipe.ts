@@ -1,26 +1,43 @@
 /**
  * Types métier liés aux recettes (catalogue intégré et recettes personnelles).
- * Les valeurs de `Category` et `Difficulty` sont volontairement des unions
- * littérales : toute valeur inconnue est rejetée à la compilation.
+ *
+ * Les valeurs de `Category` et `Difficulty` sont des unions littérales alignées
+ * sur `assets/data/recipes.json` : toute valeur inconnue est rejetée à la
+ * compilation, et le garde `isRecipe` (src/utils/guards.ts) valide les données
+ * au chargement.
  */
 
-export type Category = 'entrée' | 'plat' | 'dessert' | 'boisson' | 'snack';
-
-export type Difficulty = 'facile' | 'moyen' | 'difficile';
-
-export const CATEGORIES: readonly Category[] = [
-  'entrée',
+export const CATEGORIES = [
+  'entree',
   'plat',
   'dessert',
-  'boisson',
+  'petit-dejeuner',
   'snack',
-];
+] as const;
 
-export const DIFFICULTIES: readonly Difficulty[] = [
-  'facile',
-  'moyen',
-  'difficile',
-];
+export type Category = (typeof CATEGORIES)[number];
+
+export const DIFFICULTIES = ['facile', 'moyen', 'difficile'] as const;
+
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
+/**
+ * Libellés affichés. Le type `Record<Category, string>` force à couvrir toutes
+ * les catégories : ajouter une catégorie sans son libellé est une erreur.
+ */
+export const CATEGORY_LABELS: Record<Category, string> = {
+  entree: 'Entrées',
+  plat: 'Plats',
+  dessert: 'Desserts',
+  'petit-dejeuner': 'Petit-déjeuner',
+  snack: 'Snacks',
+};
+
+export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
+  facile: 'Facile',
+  moyen: 'Moyen',
+  difficile: 'Difficile',
+};
 
 export interface Ingredient {
   name: string;
@@ -35,7 +52,7 @@ export interface Recipe {
   difficulty: Difficulty;
   durationMin: number;
   servings: number;
-  /** Nom de fichier du catalogue (ex. "pates-thon.jpg") ou URI locale persistée. */
+  /** Nom de fichier du catalogue (ex. "pates-au-thon.jpg") ou URI locale persistée. */
   image: string;
   ingredients: Ingredient[];
   steps: string[];
@@ -48,6 +65,7 @@ export type RecipeDraft = Omit<Recipe, 'id'>;
 
 /** Critères de filtrage de la recherche. */
 export interface RecipeFilters {
+  category: Category | null;
   difficulty: Difficulty | null;
   maxDuration: number | null;
 }

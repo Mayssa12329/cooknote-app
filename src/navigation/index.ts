@@ -1,4 +1,12 @@
 export { RootNavigator } from './RootNavigator';
 export { AuthStack } from './AuthStack';
 export { AppTabs } from './AppTabs';
-export type { AuthStackParamList, MainTabParamList } from './types';
+export { DiscoverStack } from './DiscoverStack';
+export { MyRecipesStack } from './MyRecipesStack';
+export type {
+  AuthStackParamList,
+  DiscoverStackParamList,
+  MainTabParamList,
+  MyRecipesStackParamList,
+  RecipeDetailParams,
+} from './types';
