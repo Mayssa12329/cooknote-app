@@ -16,6 +16,7 @@ Le projet est réalisé **en binôme**, sur **3 semaines**, dans le cadre du mod
 
 - [Aperçu fonctionnel](#aperçu-fonctionnel)
 - [Stack technique](#stack-technique)
+- [Choix de la navigation](#choix-de-la-navigation)
 - [Démarrage rapide](#démarrage-rapide)
 - [Architecture](#architecture)
 - [Structure du projet](#structure-du-projet)
@@ -23,6 +24,7 @@ Le projet est réalisé **en binôme**, sur **3 semaines**, dans le cadre du mod
 - [Workflow Git](#workflow-git)
 - [Feuille de route (3 semaines)](#feuille-de-route-3-semaines)
 - [Répartition de l'équipe](#répartition-de-léquipe)
+- [Captures d'écran](#captures-décran)
 - [Pièges à éviter](#pièges-à-éviter)
 - [Dépannage](#dépannage)
 - [Documentation complémentaire](#documentation-complémentaire)
@@ -56,6 +58,19 @@ Parcours de démarrage : **inscription ou connexion ➜ application**. Les donn�
 - **react-native-bootsplash** pour l'écran de démarrage
 
 L'alias `@/` pointe vers `src/` (configuré dans `tsconfig.json` **et** `babel.config.js`).
+
+---
+
+## Choix de la navigation
+
+Le projet utilise **React Navigation** (et non Expo Router). Justification :
+
+- **Projet en React Native CLI** : l'énoncé attribue **2 points au CLI** (0 pour Expo). Expo Router suppose un projet Expo ; en CLI, React Navigation est la solution recommandée et supportée nativement.
+- **Besoins couverts** : `@react-navigation/native-stack` pour les piles (`Découvrir → Catégorie → Détail`, `Mes recettes → Formulaire → Détail`, `Carnet → Nouvelle entrée → Détail`), `@react-navigation/bottom-tabs` pour les **4 onglets** de la partie privée, et une **modale** native pour le scan QR (`presentation: 'modal'`).
+- **Typage fort** : les *param lists* sont déclarés en TypeScript (`AuthStackParamList`, `MainTabParamList`), ce qui rend les écrans et leurs paramètres **vérifiés à la compilation**.
+- **Flux public / privé** : `RootNavigator` choisit la pile selon la session (`currentUser`), sans recharger l'application.
+
+Organisation du dossier [src/navigation](src/navigation) : `RootNavigator` (aiguillage), `AuthStack` (connexion / inscription), `AppTabs` (les 4 onglets) et `types.ts` (paramètres typés).
 
 ---
 
@@ -217,6 +232,24 @@ Détails complets dans [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 Certaines tâches du **Jour 1** sont réalisées à deux (initialisation du projet, Git, dépendances).
 
 À la soutenance, **chacun répond seul** : il est indispensable que les deux membres comprennent l'intégralité du code, même celui écrit par l'autre.
+
+---
+
+## Captures d'écran
+
+Les captures d'écran sont regroupées dans `docs/screenshots/` et ajoutées au fur et à mesure de l'avancement (version finale en semaine 3). Écrans à capturer :
+
+| Écran | Moment |
+| --- | --- |
+| Connexion | réalisé (semaine 1) |
+| Inscription | réalisé (semaine 1) |
+| Découvrir / Détail recette | semaine 2 |
+| Mes recettes (Favoris / Créées) | semaine 2 |
+| Courses | semaine 2 |
+| Carnet / Nouvelle entrée | semaine 3 |
+| Profil (thème, stats) | semaine 2 |
+
+Pour insérer une capture : placer l'image dans `docs/screenshots/`, puis l'afficher avec `![Découvrir](docs/screenshots/discover.png)`.
 
 ---
 
