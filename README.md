@@ -1,113 +1,245 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# CookNote
 
-# Getting Started
+**CookNote** est une application mobile **React Native** pensée pour les étudiants qui cuisinent avec un petit budget. Elle regroupe trois usages au quotidien :
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+1. **Consulter et créer des recettes** (catalogue local, recherche, filtres, favoris) ;
+2. **Préparer sa liste de courses** (ingrédients à acheter, que l'on coche) ;
+3. **Tenir un carnet de cuisine** (photo d'un plat réalisé, note, commentaire).
 
-## Step 1: Start Metro
+L'application fonctionne **100 % hors ligne** : il n'y a ni serveur, ni base de données distante, ni appel réseau métier. Le catalogue de recettes est un simple fichier JSON embarqué dans l'application, et toutes les données personnelles (comptes, favoris, courses, carnet) sont stockées **sur le téléphone** grâce à [MMKV](https://github.com/mrousavy/react-native-mmkv).
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+Le projet est réalisé **en binôme**, sur **3 semaines**, dans le cadre du module React Native.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
+
+## Table des matières
+
+- [Aperçu fonctionnel](#aperçu-fonctionnel)
+- [Stack technique](#stack-technique)
+- [Démarrage rapide](#démarrage-rapide)
+- [Architecture](#architecture)
+- [Structure du projet](#structure-du-projet)
+- [Conventions de code](#conventions-de-code)
+- [Workflow Git](#workflow-git)
+- [Feuille de route (3 semaines)](#feuille-de-route-3-semaines)
+- [Répartition de l'équipe](#répartition-de-léquipe)
+- [Pièges à éviter](#pièges-à-éviter)
+- [Dépannage](#dépannage)
+- [Documentation complémentaire](#documentation-complémentaire)
+
+---
+
+## Aperçu fonctionnel
+
+| Écran | Ce que l'utilisateur y fait |
+| --- | --- |
+| **Inscription / Connexion** | Crée un compte local ou se connecte. S'il est déjà connecté, il entre directement. |
+| **Découvrir** | Recette du jour, catégories, recherche, filtres, détail d'une recette. |
+| **Mes recettes** | Ses favoris et les recettes qu'il a créées. |
+| **Courses** | Les ingrédients à acheter, cochés au fur et à mesure. |
+| **Carnet** | Les plats réalisés, reliés à une recette (choisie dans la liste ou via un QR code). |
+| **Profil** | Thème clair / sombre, statistiques, déconnexion. |
+
+Parcours de démarrage : **inscription ou connexion ➜ application**. Les données sont cloisonnées par utilisateur : deux comptes sur le même téléphone ne partagent rien.
+
+---
+
+## Stack technique
+
+- **React Native CLI** (pas Expo) — React Native `0.89.1`, React `19.3.0`
+- **TypeScript** en mode `strict`
+- **Zustand** pour l'état global (stores typés avec état + actions)
+- **MMKV** (`react-native-mmkv`) pour la persistance locale rapide
+- **React Navigation** (`native-stack` + `bottom-tabs`) pour la navigation
+- **react-native-quick-crypto** pour le hachage des mots de passe (PBKDF2)
+- **react-native-vision-camera** + **react-native-image-picker** pour le carnet (caméra, galerie, scan QR)
+- **react-native-bootsplash** pour l'écran de démarrage
+
+L'alias `@/` pointe vers `src/` (configuré dans `tsconfig.json` **et** `babel.config.js`).
+
+---
+
+## Démarrage rapide
+
+### Prérequis
+
+- Node.js `>= 22.11`
+- JDK 17
+- Android Studio + SDK Android (pour Android) ou Xcode (pour iOS)
+
+### Installation
 
 ```sh
-# Using npm
+npm install
+```
+
+### Lancement
+
+```sh
+# 1. Démarrer Metro (dans un premier terminal)
 npm start
 
-# OR using Yarn
-yarn start
+# 2. Compiler et installer l'application (dans un second terminal)
+npm run android   # Android
+npm run ios       # iOS
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+### Vérifications
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+npx tsc --noEmit   # Vérification des types
+npm run lint       # Vérification du style de code
+npm test           # Tests
 ```
 
-### iOS
+> **Important (Expo Go vs development build)** : ce projet utilise des modules natifs (MMKV, VisionCamera). Expo Go **ne suffit pas** ; il faut un **development build** ou, comme ici, un projet **React Native CLI** avec une compilation native complète.
 
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+---
 
-```sh
-# Using npm
-npm run ios
+## Architecture
 
-# OR using Yarn
-yarn ios
+L'architecture est organisée **en couches**. La règle essentielle est la suivante :
+
+```
+Écrans (ce que l'utilisateur voit)
+   │
+   ▼
+Stores Zustand (la mémoire de l'application : état + actions)
+   │                         │
+   ▼                         ▼
+Repository                persist + MMKV
+(lit recipes.json)        (sauvegarde sur le téléphone)
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+> **Règle d'or : un écran ne lit JAMAIS directement le JSON ou MMKV. Il passe toujours par un store.**
 
-```sh
-npx react-native spm update
+Chaque couche a une responsabilité unique :
+
+- **Écrans** (`src/screens`) : affichent l'interface et déclenchent des actions. Ils ne contiennent aucune logique de données.
+- **Stores Zustand** (`src/store`) : portent l'état de l'application et orchestrent les appels au repository. Ils persistent certaines valeurs via MMKV.
+- **Repository** (`src/repositories`) : simule un serveur, lit/écrit les données, introduit un délai réseau artificiel (300–800 ms) pour rendre les états de chargement réalistes.
+- **Adaptateur de stockage** (`src/store/storage.ts`) : **seul** module autorisé à parler directement à MMKV.
+
+Cette séparation permet de remplacer plus tard une source de données (par exemple passer du JSON local à une vraie API) sans modifier les écrans.
+
+---
+
+## Structure du projet
+
+```
+cooknote-app/
+├── App.tsx                     # Point d'entrée : fournisseurs + navigation
+├── index.js                    # Enregistrement du composant racine
+├── src/
+│   ├── components/             # Design system (Atomic Design)
+│   │   ├── atoms/              # Text, Button, Input
+│   │   ├── molecules/          # (à venir) ex. RecipeCard
+│   │   ├── organisms/          # (à venir) ex. RecipeList
+│   │   └── templates/          # AppLayout (zone sûre, header, clavier)
+│   ├── hooks/                  # Hooks réutilisables (useTheme)
+│   ├── navigation/             # Stacks, onglets et types de navigation
+│   ├── repositories/           # Accès aux données (simule une API)
+│   ├── screens/                # Écrans de l'application
+│   │   └── auth/               # Inscription / Connexion
+│   ├── store/                  # Stores Zustand + adaptateur MMKV
+│   ├── theme/                  # Jetons de design (couleurs, espacements, typo)
+│   ├── types/                  # Types du domaine (Recipe, User, ...)
+│   └── utils/                  # Utilitaires (hachage des mots de passe)
+├── android/                    # Projet natif Android
+├── ios/                        # Projet natif iOS
+├── tsconfig.json               # TypeScript strict + alias @/
+└── babel.config.js             # Preset RN + alias @/
 ```
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+---
 
-```sh
-npx react-native spm add --deintegrate
-```
+## Conventions de code
 
-#### Using CocoaPods instead
+- **TypeScript strict** : on évite `any` et `@ts-ignore`.
+- **Nommage** :
+  - Composants et écrans : `PascalCase` (`SignInScreen.tsx`) ;
+  - Hooks : `useXxx` (`useTheme.ts`) ;
+  - Stores : `useXxxStore` (`useAuthStore.ts`) ;
+  - Fonctions et variables : `camelCase`.
+- **Imports** : utiliser l'alias `@/` plutôt que des chemins relatifs profonds.
+- **Un composant par fichier**, chaque fichier commence par un commentaire expliquant son rôle.
+- **Atomic Design** : un `atom` ne dépend d'aucun autre composant métier ; un `template` assemble la structure d'écran.
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+---
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
+## Workflow Git
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
+Le travail suit une **stratégie par branches** : `main` reste **stable et intacte**, tout le développement se fait sur des branches dédiées.
 
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
+- **Branches** : `feat/...`, `fix/...`, `chore/...`, `docs/...` (ex. `feat/domain-types`, `chore/dependencies`).
+- **Messages de commit** : [Conventional Commits](https://www.conventionalcommits.org/) —
+  `feat: add shopping list`, `fix: prevent null recipe image`, `chore: bump dependencies`.
+- **Un commit = une intention** : commits atomiques et lisibles.
+- **Interdits** : `git push --force` sur `main`, réécriture de l'historique.
 
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Détails complets dans [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+---
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## Feuille de route (3 semaines)
 
-## Step 3: Modify your app
+### Semaine 1 — Les fondations
 
-Now that you have successfully run the app, let's make changes!
+- Projet créé en TypeScript strict, lancé sur Android, versionné avec Git.
+- Dossiers, thème et composants de base (boutons, champs, cartes).
+- Navigation en place (même avec des écrans vides).
+- Inscription et connexion, avec mot de passe haché.
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### Semaine 2 — Le cœur de l'application
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+- Types du domaine puis `recipes.json` (au moins 20 recettes, 5 catégories).
+- Repository simulant un serveur (délai de 300 à 800 ms).
+- Écrans Découvrir, recherche et détail.
+- Favoris, formulaire de recette et liste de courses.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+### Semaine 3 — Le natif et la finition
 
-## Congratulations! :tada:
+- Carnet : caméra, galerie et scan QR.
+- Icône, bootsplash et statistiques.
+- README puis génération de l'APK (ou vidéo de démonstration).
 
-You've successfully run and modified your React Native App. :partying_face:
+---
 
-### Now what?
+## Répartition de l'équipe
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+| Thème | Maissa | Emna |
+| --- | --- | --- |
+| Socle technique, authentification | ✅ | |
+| Courses, Carnet, fonctions natives | ✅ | |
+| Navigation | (coquille provisoire) | ✅ |
+| Catalogue, Découvrir, Mes recettes, Profil | | ✅ |
 
-# Troubleshooting
+Certaines tâches du **Jour 1** sont réalisées à deux (initialisation du projet, Git, dépendances).
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+À la soutenance, **chacun répond seul** : il est indispensable que les deux membres comprennent l'intégralité du code, même celui écrit par l'autre.
 
-# Learn More
+---
 
-To learn more about React Native, take a look at the following resources:
+## Pièges à éviter
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- **Images du JSON** : React Native n'accepte pas `require(nomVariable)`. Il faut une table qui associe `"pates-thon.jpg"` à `require('.../pates-thon.jpg')`.
+- **Utilisateurs** : ranger favoris, courses, etc. **par identifiant d'utilisateur**, pour que deux comptes ne partagent rien (voir `src/store/userScope.ts`).
+- **Photos** : les copier dans le dossier de documents de l'application, sinon elles peuvent disparaître.
+- **Quantités** : `quantité × personnes choisies / personnes de la recette` (200 g pour 2 donnent 400 g pour 4).
+- **Expo Go** : insuffisant pour MMKV et VisionCamera — il faut un development build.
+- **Mots de passe** : jamais en clair (hachage via `src/utils/hash.ts`).
+
+---
+
+## Dépannage
+
+- **`Unable to resolve module @/...`** : vérifier que l'alias `@` est présent à la fois dans `tsconfig.json` et `babel.config.js`, puis relancer Metro avec un cache vide : `npm start -- --reset-cache`.
+- **L'application ne démarre pas après l'ajout d'une librairie native** : relancer une compilation native complète (`npm run android`), un simple rechargement JS ne suffit pas.
+- **Erreur MMKV / VisionCamera au lancement** : ces modules nécessitent un build natif (pas Expo Go).
+
+---
+
+## Documentation complémentaire
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — couches, flux de données et décisions techniques.
+- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — branches, commits et bonnes pratiques Git.
