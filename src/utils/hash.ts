@@ -6,6 +6,8 @@
  *
  * Le format stocké est le suivant : `pbkdf2$<itérations>$<sel>$<empreinte>`.
  */
+
+/* eslint-disable no-bitwise -- la comparaison en temps constant repose sur des opérations binaires. */
 import { pbkdf2Sync, randomBytes } from 'react-native-quick-crypto';
 
 const ALGORITHM = 'sha256';
