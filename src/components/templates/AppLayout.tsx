@@ -26,7 +26,9 @@ export interface AppLayoutProps {
   children: React.ReactNode;
   /** Titre affiché dans l'en-tête. Si absent, aucun en-tête n'est rendu. */
   title?: string;
-  /** Élément affiché à droite de l'en-tête (ex. bouton de déconnexion). */
+  /** Élément affiché à gauche de l'en-tête (ex. bouton retour). */
+  headerLeft?: React.ReactNode;
+  /** Élément affiché à droite de l'en-tête (ex. accès au profil). */
   headerRight?: React.ReactNode;
   /** Enveloppe le contenu dans un `ScrollView` (utile pour les formulaires). */
   scroll?: boolean;
@@ -41,6 +43,7 @@ export interface AppLayoutProps {
 export function AppLayout({
   children,
   title,
+  headerLeft,
   headerRight,
   scroll = false,
   keyboardAvoiding = false,
@@ -71,13 +74,14 @@ export function AppLayout({
       style={[styles.safeArea, { backgroundColor: theme.colors.background }, style]}
     >
       <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
-      {title ? (
+      {title || headerLeft || headerRight ? (
         <View
           style={[
             styles.header,
             { borderBottomColor: theme.colors.border },
           ]}
         >
+          {headerLeft ? <View>{headerLeft}</View> : null}
           <Text variant="title" style={styles.headerTitle}>
             {title}
           </Text>
