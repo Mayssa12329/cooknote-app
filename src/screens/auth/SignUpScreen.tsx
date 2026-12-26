@@ -80,7 +80,12 @@ export function SignUpScreen({ navigation }: Props) {
       return;
     }
     clearError();
-    await signUp({ name: name.trim(), email: email.trim(), password });
+    const created = await signUp({ name: name.trim(), email: email.trim(), password });
+    if (created) {
+      // Compte créé : on revient à l'écran de connexion pour que l'utilisateur
+      // saisisse ses identifiants (la connexion vérifie le mot de passe en base).
+      navigation.goBack();
+    }
   };
 
   return (
