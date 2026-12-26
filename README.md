@@ -186,7 +186,11 @@ cooknote-app/
 
 Le travail suit une **stratégie par branches** : `main` reste **stable et intacte**, tout le développement se fait sur des branches dédiées.
 
-- **Branches** : `feat/...`, `fix/...`, `chore/...`, `docs/...` (ex. `feat/domain-types`, `chore/dependencies`).
+- **Une branche par fonctionnalité** (pas une par tâche). Branches conservées :
+  - `feat/foundation` — socle : projet, TS strict, architecture, dépendances, types, stockage, thème, composants UI et `AppLayout` ;
+  - `feat/authentication` — repository utilisateur, hachage, store d'authentification, écrans connexion / inscription, validation ;
+  - `feat/navigation` — types de navigation, coquille d'application, onglets `AppTabs`, accès Profil depuis le header ;
+  - `docs/readme` — README et documentation (`docs/`).
 - **Messages de commit** : [Conventional Commits](https://www.conventionalcommits.org/) —
   `feat: add shopping list`, `fix: prevent null recipe image`, `chore: bump dependencies`.
 - **Un commit = une intention** : commits atomiques et lisibles.
