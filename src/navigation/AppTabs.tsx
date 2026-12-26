@@ -1,10 +1,14 @@
 /**
- * Barre d'onglets principale (application connectée).
+ * Barre d'onglets de la partie privée (application connectée).
  *
- * ⚠️ Coquille provisoire : les cinq onglets n'affichent qu'un texte d'attente.
- * Le contenu réel (Découvrir, Mes recettes, Courses, Carnet, Profil) sera
- * complété dans les semaines suivantes. Rôle de ce fichier : rendre les écrans
- * d'authentification atteignables dès la semaine 1.
+ * Conformément à l'énoncé (partie 4.2 « Partie privée — 4 onglets »), la partie
+ * privée compte quatre onglets : Découvrir, Mes recettes, Courses et Carnet.
+ * Le Profil n'est PAS un onglet : il est accessible depuis le header.
+ *
+ * ⚠️ Coquille provisoire : chaque onglet n'affiche qu'un texte d'attente. Les
+ * Stacks imbriqués (Découvrir → Catégorie → Détail, etc.) et le contenu réel
+ * seront complétés dans les semaines suivantes. Rôle de ce fichier à ce stade :
+ * rendre la partie privée atteignable dès la semaine 1.
  */
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
@@ -39,11 +43,8 @@ const ShoppingScreen = () => (
 const JournalScreen = () => (
   <Placeholder title="Carnet" hint="Les plats que vous avez réalisés." />
 );
-const ProfileScreen = () => (
-  <Placeholder title="Profil" hint="Thème, statistiques et déconnexion." />
-);
 
-export function MainTabs() {
+export function AppTabs() {
   const { theme } = useTheme();
 
   return (
@@ -77,11 +78,6 @@ export function MainTabs() {
         name="Journal"
         component={JournalScreen}
         options={{ title: 'Carnet' }}
-      />
-      <Tab.Screen
-        name="Profile"
-        component={ProfileScreen}
-        options={{ title: 'Profil' }}
       />
     </Tab.Navigator>
   );
