@@ -27,6 +27,27 @@ export const zustandStorage: StateStorage = {
 };
 
 /**
+ * Lit une valeur JSON typée depuis MMKV.
+ * Renvoie `null` si la clé est absente ou si le contenu n'est pas du JSON valide.
+ */
+export function getJSON<T>(key: string): T | null {
+  const raw = mmkv.getString(key);
+  if (raw === undefined) {
+    return null;
+  }
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+/** Écrit une valeur quelconque au format JSON dans MMKV. */
+export function setJSON(key: string, value: unknown): void {
+  mmkv.set(key, JSON.stringify(value));
+}
+
+/**
  * Supprime de MMKV toutes les clés commençant par le préfixe donné.
  * Utile pour la déconnexion ou la suppression d'un compte (données par utilisateur).
  */
