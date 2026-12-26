@@ -53,7 +53,7 @@ export const useAuthStore = create<AuthState>()(
         if (user === null) {
           set({
             status: 'error',
-            error: 'E-mail ou mot de passe incorrect.',
+            error: 'Identifiants incorrects.',
           });
           return false;
         }

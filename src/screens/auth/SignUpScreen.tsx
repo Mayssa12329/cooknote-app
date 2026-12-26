@@ -1,8 +1,10 @@
 /**
  * Écran d'inscription (F1).
  *
- * Le mot de passe n'est jamais stocké en clair : le store transmet la valeur au
- * dépôt, qui en calcule un hachage PBKDF2 avant de l'enregistrer.
+ * Validation champ par champ (nom, e-mail, mot de passe ≥ 8 caractères,
+ * confirmation). Le mot de passe n'est jamais stocké en clair : le store
+ * transmet la valeur au dépôt, qui en calcule un hachage PBKDF2 avant de
+ * l'enregistrer.
  */
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
@@ -16,27 +18,44 @@ import { useAuthStore } from '@/store/useAuthStore';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'SignUp'>;
 
-const MIN_PASSWORD_LENGTH = 6;
+const MIN_PASSWORD_LENGTH = 8;
 
-function validate(
+interface FieldErrors {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmation?: string;
+}
+
+/** Valide chaque champ séparément et renvoie les messages d'erreur associés. */
+function validateFields(
   name: string,
   email: string,
   password: string,
   confirmation: string,
-): string | null {
+): FieldErrors {
+  const errors: FieldErrors = {};
+
   if (name.trim().length === 0) {
-    return 'Indiquez votre nom.';
+    errors.name = 'Indiquez votre nom.';
   }
-  if (!email.includes('@') || email.trim().length < 3) {
-    return 'Adresse e-mail invalide.';
+  if (email.trim().length === 0) {
+    errors.email = "Indiquez votre e-mail.";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    errors.email = 'Adresse e-mail invalide.';
   }
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    return `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`;
+  if (password.length === 0) {
+    errors.password = 'Choisissez un mot de passe.';
+  } else if (password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = `Au moins ${MIN_PASSWORD_LENGTH} caractères.`;
   }
-  if (password !== confirmation) {
-    return 'Les deux mots de passe ne correspondent pas.';
+  if (confirmation.length === 0) {
+    errors.confirmation = 'Confirmez votre mot de passe.';
+  } else if (confirmation !== password) {
+    errors.confirmation = 'Les deux mots de passe ne correspondent pas.';
   }
-  return null;
+
+  return errors;
 }
 
 export function SignUpScreen({ navigation }: Props) {
@@ -45,7 +64,7 @@ export function SignUpScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
-  const [localError, setLocalError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
 
   const signUp = useAuthStore(state => state.signUp);
   const status = useAuthStore(state => state.status);
@@ -53,15 +72,13 @@ export function SignUpScreen({ navigation }: Props) {
   const clearError = useAuthStore(state => state.clearError);
 
   const isSubmitting = status === 'loading';
-  const error = localError ?? serverError;
 
   const handleSubmit = async () => {
-    const validationError = validate(name, email, password, confirmation);
-    if (validationError !== null) {
-      setLocalError(validationError);
+    const fieldErrors = validateFields(name, email, password, confirmation);
+    setErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) {
       return;
     }
-    setLocalError(null);
     clearError();
     await signUp({ name: name.trim(), email: email.trim(), password });
   };
@@ -73,9 +90,10 @@ export function SignUpScreen({ navigation }: Props) {
           label="Nom"
           placeholder="Votre prénom"
           value={name}
+          error={errors.name}
           onChangeText={text => {
             setName(text);
-            setLocalError(null);
+            setErrors(prev => ({ ...prev, name: undefined }));
           }}
           editable={!isSubmitting}
         />
@@ -87,9 +105,10 @@ export function SignUpScreen({ navigation }: Props) {
           keyboardType="email-address"
           placeholder="vous@exemple.com"
           value={email}
+          error={errors.email}
           onChangeText={text => {
             setEmail(text);
-            setLocalError(null);
+            setErrors(prev => ({ ...prev, email: undefined }));
           }}
           editable={!isSubmitting}
         />
@@ -99,9 +118,10 @@ export function SignUpScreen({ navigation }: Props) {
           placeholder={`Au moins ${MIN_PASSWORD_LENGTH} caractères`}
           secureTextEntry
           value={password}
+          error={errors.password}
           onChangeText={text => {
             setPassword(text);
-            setLocalError(null);
+            setErrors(prev => ({ ...prev, password: undefined }));
           }}
           editable={!isSubmitting}
         />
@@ -111,16 +131,17 @@ export function SignUpScreen({ navigation }: Props) {
           placeholder="••••••••"
           secureTextEntry
           value={confirmation}
+          error={errors.confirmation}
           onChangeText={text => {
             setConfirmation(text);
-            setLocalError(null);
+            setErrors(prev => ({ ...prev, confirmation: undefined }));
           }}
           editable={!isSubmitting}
         />
 
-        {error !== null ? (
+        {serverError !== null ? (
           <Text variant="caption" color={theme.colors.danger} style={styles.error}>
-            {error}
+            {serverError}
           </Text>
         ) : null}
 
