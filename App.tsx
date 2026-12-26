@@ -1,45 +1,60 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
+ * Point d'entrée de l'application CookNote.
+ *
+ * Ordre d'imbrication des fournisseurs :
+ *   SafeAreaProvider ➜ ThemeProvider ➜ NavigationContainer ➜ RootNavigator
+ *
+ * - `SafeAreaProvider` fournit les marges des encoches / barres système ;
+ * - `ThemeProvider` expose le thème clair ou sombre (persisté dans MMKV) ;
+ * - `NavigationContainer` porte la navigation React Navigation.
  *
  * @format
  */
-
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
 import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+  DarkTheme,
+  DefaultTheme,
+  NavigationContainer,
+  type Theme as NavigationTheme,
+} from '@react-navigation/native';
+import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+import { useTheme } from '@/hooks/useTheme';
+import { RootNavigator } from '@/navigation';
+import { ThemeProvider } from '@/theme/ThemeContext';
+
+/** Relie le thème de l'application au thème de React Navigation. */
+function AppNavigation() {
+  const { theme } = useTheme();
+  const base = theme.isDark ? DarkTheme : DefaultTheme;
+
+  const navigationTheme: NavigationTheme = {
+    ...base,
+    colors: {
+      ...base.colors,
+      background: theme.colors.background,
+      card: theme.colors.card,
+      text: theme.colors.text,
+      border: theme.colors.border,
+      primary: theme.colors.primary,
+    },
+  };
 
   return (
+    <NavigationContainer theme={navigationTheme}>
+      <RootNavigator />
+    </NavigationContainer>
+  );
+}
+
+function App() {
+  return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <ThemeProvider>
+        <AppNavigation />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
 
 export default App;
