@@ -6,44 +6,24 @@
  * Le Profil n'est PAS un onglet : il est accessible depuis l'en-tête, où se
  * trouve aussi le bouton de déconnexion (`LogoutButton`).
  *
- * Les onglets Découvrir et Mes recettes sont pleinement branchés sur le
- * catalogue (`DiscoverStack`, `MyRecipesStack`). Les onglets Courses et Carnet
- * restent des écrans d'attente, à compléter dans les semaines suivantes.
+ * Les quatre onglets sont pleinement branchés : Découvrir et Mes recettes sur
+ * le catalogue (`DiscoverStack`, `MyRecipesStack`), Courses sur `ShoppingScreen`
+ * et Carnet sur `JournalStack`.
  */
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
-import { Icon, Text, type IconName } from '@/components/atoms';
-import { LogoutButton } from '@/components/molecules';
-import { AppLayout } from '@/components/templates';
+import { Icon, type IconName } from '@/components/atoms';
 import { useTheme } from '@/hooks/useTheme';
+import { ShoppingScreen } from '@/screens';
 
 import { DiscoverStack } from './DiscoverStack';
+import { JournalStack } from './JournalStack';
 import { MyRecipesStack } from './MyRecipesStack';
 import type { MainTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
-
-/**
- * Construit l'écran d'attente d'un onglet. La fabrique est appelée au niveau du
- * module (jamais pendant le rendu) : l'identité du composant reste donc stable
- * et React Navigation ne le remonte pas à chaque rafraîchissement.
- */
-function createPlaceholderScreen(
-  title: string,
-  hint: string,
-): React.ComponentType {
-  return function PlaceholderScreen() {
-    return (
-      <AppLayout title={title} headerRight={<LogoutButton />}>
-        <Text variant="body" muted center>
-          {hint}
-        </Text>
-      </AppLayout>
-    );
-  };
-}
 
 /** Icône d'onglet : variante pleine quand l'onglet est actif, contour sinon. */
 function tabBarIcon(inactive: IconName, active: IconName) {
@@ -57,15 +37,6 @@ function tabBarIcon(inactive: IconName, active: IconName) {
     return <Icon name={focused ? active : inactive} size={24} color={color} />;
   };
 }
-
-const ShoppingScreen = createPlaceholderScreen(
-  'Courses',
-  'Votre liste de courses arrivera ici.',
-);
-const JournalScreen = createPlaceholderScreen(
-  'Carnet',
-  'Les plats que vous avez réalisés arriveront ici.',
-);
 
 export function AppTabs() {
   const { theme } = useTheme();
@@ -110,7 +81,7 @@ export function AppTabs() {
       />
       <Tab.Screen
         name="Journal"
-        component={JournalScreen}
+        component={JournalStack}
         options={{
           title: 'Carnet',
           tabBarIcon: tabBarIcon('journal-outline', 'journal'),
