@@ -12,7 +12,9 @@
 import { useEffect, useState } from 'react';
 
 import { useAuthStore } from '@/store/useAuthStore';
+import { useFavoritesStore } from '@/store/useFavoritesStore';
 import { useJournalStore } from '@/store/useJournalStore';
+import { useRecipesStore } from '@/store/useRecipesStore';
 import { useShoppingStore } from '@/store/useShoppingStore';
 import { useThemeStore } from '@/store/useThemeStore';
 
@@ -29,6 +31,8 @@ const PERSISTED_STORES: PersistedStore[] = [
   useAuthStore,
   useShoppingStore,
   useJournalStore,
+  useFavoritesStore,
+  useRecipesStore,
 ];
 
 /** `true` une fois que tous les stores persistés ont fini de se réhydrater. */
