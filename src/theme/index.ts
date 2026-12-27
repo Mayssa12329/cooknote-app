@@ -42,6 +42,7 @@ export const darkTheme: Theme = {
   typography,
 };
 
+/** Thèmes clair et sombre indexés par mode. */
 export const themes: Record<ThemeMode, Theme> = {
   light: lightTheme,
   dark: darkTheme,
