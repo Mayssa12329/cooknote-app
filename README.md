@@ -46,6 +46,16 @@ src/
 └── utils/          # guards.ts, scaleQuantity.ts, validators.ts, hash.ts, photoLibrary.ts, date.ts
 ```
 
+## Captures d'écran
+
+| Écran | Aperçu | Écran | Aperçu |
+| :--- | :---: | :--- | :---: |
+| Connexion (`Login`) | ![Connexion](docs/screenshots/01-login.png) | Inscription (`Register`) | ![Inscription](docs/screenshots/02-register.png) |
+| Découvrir (`Discover`) | ![Découvrir](docs/screenshots/03-discover.png) | Détail recette (`RecipeDetail`) | ![Détail recette](docs/screenshots/05-recipe-detail.png) |
+| Mes recettes (`MyRecipes`) | ![Mes recettes](docs/screenshots/06-my-recipes.png) | Formulaire recette (`RecipeForm`) | ![Formulaire recette](docs/screenshots/07-recipe-form.png) |
+| Liste de courses (`Shopping`) | ![Courses](docs/screenshots/08-shopping.png) | Carnet (`Journal`) | ![Carnet](docs/screenshots/09-journal.png) |
+| Nouvelle entrée (`JournalNew`) | ![Nouvelle entrée](docs/screenshots/10-journal-new.png) | Profil & Thème (`Profile`) | ![Profil](docs/screenshots/11-profile.png) |
+
 ## Répartition en binôme
 
 - **Mayssa** : socle technique (MMKV, VisionCamera, galerie, bootsplash, hash), design system (`ThemeContext`, `Button`, `Text`, `Input`, `AppLayout`), authentification (`Login`, `Register`), liste de courses (`ShoppingScreen`), carnet & scan QR (`JournalScreen`, `JournalNewScreen`, `JournalDetailScreen`, `ScanScreen`), gestion des permissions caméra et états chargement / vide / erreur.
