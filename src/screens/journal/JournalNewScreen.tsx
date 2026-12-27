@@ -64,7 +64,7 @@ export function JournalNewScreen({
 
   const scannedRecipeId = route.params?.recipeId;
   useEffect(() => {
-    if (scannedRecipeId === undefined) {
+    if (scannedRecipeId === undefined || catalogue.length === 0) {
       return;
     }
     const found = getRecipeById(scannedRecipeId);
@@ -74,7 +74,7 @@ export function JournalNewScreen({
     }
     setRecipe(found);
     setError(null);
-  }, [getRecipeById, scannedRecipeId]);
+  }, [catalogue.length, getRecipeById, scannedRecipeId]);
 
   const photoFromParams = route.params?.photoUri;
   useEffect(() => {
