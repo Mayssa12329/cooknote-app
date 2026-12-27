@@ -2,7 +2,7 @@
  * Écran de connexion (F2).
  *
  * Il ne parle jamais au dépôt de comptes ni à MMKV : il appelle l'action
- * `signIn` du store `useAuthStore`, qui gère la logique et la persistance.
+ * `signIn` du store `useAuthStore`, qui gère la logique, la vérification PBKDF2 et la persistance.
  * La bascule vers l'application connectée est automatique (RootNavigator).
  */
 import React, { useState } from 'react';
