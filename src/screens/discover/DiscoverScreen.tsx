@@ -17,6 +17,7 @@ import {
 
 import { Badge, Button, Chip, Icon, Text } from '@/components/atoms';
 import { EmptyState, RecipeCard, SearchBar } from '@/components/molecules';
+import { RecipeList } from '@/components/organisms';
 import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
 import { ProfileButton } from '@/navigation/ProfileButton';
@@ -41,10 +42,6 @@ const DURATION_FILTERS = [
   { label: '≤ 30 min', max: 30 },
   { label: '≤ 45 min', max: 45 },
 ] as const;
-
-function ItemSeparator() {
-  return <View style={styles.separator} />;
-}
 
 export function DiscoverScreen({
   navigation,
@@ -267,26 +264,18 @@ export function DiscoverScreen({
 
   return (
     <AppLayout title="Découvrir" headerRight={<ProfileButton />}>
-      <FlatList
-        data={filteredRecipes}
-        keyExtractor={recipe => recipe.id}
-        ListHeaderComponent={listHeader}
-        renderItem={({ item }) => (
-          <RecipeCard
-            recipe={item}
-            favorite={favoriteIds.includes(item.id)}
-            onPress={openRecipe}
-          />
-        )}
-        ItemSeparatorComponent={ItemSeparator}
-        ListEmptyComponent={
+      <RecipeList
+        recipes={filteredRecipes}
+        favoriteIds={favoriteIds}
+        onPressRecipe={openRecipe}
+        header={listHeader}
+        emptyComponent={
           <EmptyState
             icon="search-outline"
             title="Aucune recette"
             description="Essayez un autre mot-clé ou ajustez vos filtres."
           />
         }
-        showsVerticalScrollIndicator={false}
       />
     </AppLayout>
   );
@@ -328,8 +317,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 12,
     gap: 6,
-  },
-  separator: {
-    height: 12,
   },
 });

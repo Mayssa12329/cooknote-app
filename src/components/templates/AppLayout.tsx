@@ -19,13 +19,15 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Text } from '@/components/atoms';
+import { Header } from '@/components/organisms/Header';
 import { useTheme } from '@/hooks/useTheme';
 
 export interface AppLayoutProps {
   children: React.ReactNode;
   /** Titre affiché dans l'en-tête. Si absent, aucun en-tête n'est rendu. */
   title?: string;
+  /** Sous-titre optionnel affiché sous le titre. */
+  subtitle?: string;
   /** Élément affiché à gauche de l'en-tête (ex. bouton retour). */
   headerLeft?: React.ReactNode;
   /** Élément affiché à droite de l'en-tête (ex. accès au profil). */
@@ -43,6 +45,7 @@ export interface AppLayoutProps {
 export function AppLayout({
   children,
   title,
+  subtitle,
   headerLeft,
   headerRight,
   scroll = false,
@@ -78,14 +81,16 @@ export function AppLayout({
         <View
           style={[
             styles.header,
-            { borderBottomColor: theme.colors.border },
+            {
+              borderBottomColor: theme.colors.border,
+              paddingHorizontal: theme.spacing.lg,
+            },
           ]}
         >
-          {headerLeft ? <View>{headerLeft}</View> : null}
-          <Text variant="title" style={styles.headerTitle}>
-            {title}
-          </Text>
-          {headerRight ? <View>{headerRight}</View> : null}
+          {headerLeft ? <View style={styles.headerLeft}>{headerLeft}</View> : null}
+          <View style={styles.flex}>
+            <Header title={title ?? ''} subtitle={subtitle} right={headerRight} />
+          </View>
         </View>
       ) : null}
       {keyboardAvoiding ? (
@@ -113,12 +118,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    gap: 12,
   },
-  headerTitle: {
-    flexShrink: 1,
+  headerLeft: {
+    justifyContent: 'center',
   },
   content: {
     flex: 1,
