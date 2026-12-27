@@ -7,8 +7,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { Category } from '@/types/recipe';
 
 export type AuthStackParamList = {
-  Login: undefined;
-  Register: undefined;
+  SignIn: undefined;
+  SignUp: undefined;
 };
 
 export type DiscoverStackParamList = {
@@ -18,7 +18,7 @@ export type DiscoverStackParamList = {
 };
 
 export type MyRecipesStackParamList = {
-  MyRecipesList: undefined;
+  MyRecipes: undefined;
   RecipeForm: { recipeId?: string } | undefined; // sans id : création
   RecipeDetail: { recipeId: string };
 };
@@ -28,9 +28,10 @@ export type ShoppingStackParamList = {
 };
 
 export type JournalStackParamList = {
-  JournalList: undefined;
-  JournalNew: { recipeId?: string } | undefined;
+  Journal: undefined;
+  JournalForm: { recipeId?: string; photoUri?: string } | undefined;
   JournalDetail: { entryId: string };
+  ScanQR: undefined;
 };
 
 export type AppTabsParamList = {
@@ -41,10 +42,8 @@ export type AppTabsParamList = {
 };
 
 export type RootStackParamList = {
-  Auth: NavigatorScreenParams<AuthStackParamList>;
   App: NavigatorScreenParams<AppTabsParamList>;
   Profile: undefined;
-  Scan: undefined;
 };
 
 // Props d'un écran placé dans un onglet : donne aussi accès aux onglets et à la racine.
