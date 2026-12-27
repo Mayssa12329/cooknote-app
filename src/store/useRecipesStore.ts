@@ -17,6 +17,7 @@ interface RecipesState {
   /** Charge le catalogue. Le bouton « Réessayer » rappelle la même action. */
   loadCatalogue: () => Promise<void>;
   /** Accès au repository pour les écrans (ils ne l'appellent jamais directement). */
+  fetchById: (recipeId: string) => Promise<Recipe>;
   fetchRandom: () => Promise<Recipe>;
   fetchByCategory: (category: Category) => Promise<Recipe[]>;
   searchRecipes: (text: string) => Promise<Recipe[]>;
@@ -52,6 +53,13 @@ export const useRecipesStore = create<RecipesState>()(
         }
       },
 
+      // Les recettes personnelles d'abord, sinon le catalogue.
+      fetchById: recipeId => {
+        const own = Object.values(get().userRecipesByUser)
+          .flat()
+          .find(recipe => recipe.id === recipeId);
+        return own ? Promise.resolve(own) : recipeRepository.getById(recipeId);
+      },
       fetchRandom: () => recipeRepository.getRandom(),
       fetchByCategory: category => recipeRepository.getByCategory(category),
       searchRecipes: text => recipeRepository.search(text),
