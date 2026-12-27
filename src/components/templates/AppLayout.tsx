@@ -1,10 +1,10 @@
 /**
  * Template AppLayout : structure d'écran commune à toute l'application.
  *
- * Il prend en charge la zone sûre (encoche / barre de statut), un en-tête
- * optionnel, l'évitement du clavier et un conteneur défilant optionnel.
- * Les écrans ne posent jamais ces contraintes eux-mêmes : ils enveloppent
- * simplement leur contenu dans `<AppLayout>`.
+ * Prend en charge la zone sûre, la barre de statut, l'évitement du clavier et
+ * le défilement optionnel. Les en-têtes principaux sont gérés nativement par
+ * React Navigation (comme dans la navigation d'Emna) ; `showHeader` reste
+ * disponible pour les modales sans navigateur natif.
  */
 import React from 'react';
 import {
@@ -24,21 +24,18 @@ import { useTheme } from '@/hooks/useTheme';
 
 export interface AppLayoutProps {
   children: React.ReactNode;
-  /** Titre affiché dans l'en-tête. Si absent, aucun en-tête n'est rendu. */
+  /** Titre affiché uniquement si `showHeader` est activé (ex. modale interne). */
   title?: string;
-  /** Sous-titre optionnel affiché sous le titre. */
   subtitle?: string;
-  /** Élément affiché à gauche de l'en-tête (ex. bouton retour). */
   headerLeft?: React.ReactNode;
-  /** Élément affiché à droite de l'en-tête (ex. accès au profil). */
   headerRight?: React.ReactNode;
+  /** Affiche un en-tête interne (utile dans une `<Modal>` sans header natif). */
+  showHeader?: boolean;
   /** Enveloppe le contenu dans un `ScrollView` (utile pour les formulaires). */
   scroll?: boolean;
   /** Évite que le clavier masque le contenu (utile pour les formulaires). */
   keyboardAvoiding?: boolean;
-  /** Style supplémentaire appliqué au conteneur de contenu. */
   contentStyle?: StyleProp<ViewStyle>;
-  /** Style supplémentaire appliqué à la zone sûre racine. */
   style?: StyleProp<ViewStyle>;
 }
 
@@ -48,6 +45,7 @@ export function AppLayout({
   subtitle,
   headerLeft,
   headerRight,
+  showHeader = false,
   scroll = false,
   keyboardAvoiding = false,
   contentStyle,
@@ -73,11 +71,11 @@ export function AppLayout({
 
   return (
     <SafeAreaView
-      edges={['top', 'bottom']}
+      edges={showHeader ? ['top', 'bottom'] : ['bottom']}
       style={[styles.safeArea, { backgroundColor: theme.colors.background }, style]}
     >
       <StatusBar barStyle={theme.isDark ? 'light-content' : 'dark-content'} />
-      {title || headerLeft || headerRight ? (
+      {showHeader ? (
         <View
           style={[
             styles.header,

@@ -272,6 +272,7 @@ export function JournalNewScreen({
         onRequestClose={() => setPickerVisible(false)}
       >
         <AppLayout
+          showHeader
           title="Choisir une recette"
           headerLeft={
             <Pressable onPress={() => setPickerVisible(false)} hitSlop={12}>

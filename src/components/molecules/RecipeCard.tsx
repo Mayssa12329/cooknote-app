@@ -1,7 +1,8 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Badge, Icon } from '@/components/atoms';
-import { useTheme } from '@/hooks/useTheme';
-import { DIFFICULTY_LABELS, type Recipe } from '@/types/recipe';
+import { Badge } from '@/components/atoms/Badge';
+import { Icon } from '@/components/atoms/Icon';
+import { useTheme } from '@/theme/useTheme';
+import type { Recipe } from '@/types/recipe';
 
 export interface RecipeCardProps {
   recipe: Recipe;
@@ -15,7 +16,7 @@ export function RecipeCard({
   favorite = false,
   onPress,
 }: RecipeCardProps) {
-  const { theme } = useTheme();
+  const { colors, spacing, radius } = useTheme();
   // Les photos prises par l'utilisateur sont des fichiers. Celles du catalogue restent à ajouter.
   const hasPhoto = recipe.image.startsWith('file://');
 
@@ -23,48 +24,43 @@ export function RecipeCard({
     <Pressable
       accessibilityRole="button"
       onPress={() => onPress(recipe.id)}
-      style={({ pressed }) => [
+      style={[
         styles.card,
         {
-          backgroundColor: theme.colors.card,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radii.md,
-          padding: theme.spacing.md,
-          gap: theme.spacing.md,
-          opacity: pressed ? 0.9 : 1,
+          borderColor: colors.border,
+          borderRadius: radius.md,
+          padding: spacing.md,
+          gap: spacing.md,
         },
       ]}
     >
       {hasPhoto ? (
         <Image
           source={{ uri: recipe.image }}
-          style={[styles.image, { borderRadius: theme.radii.sm }]}
+          style={[styles.image, { borderRadius: radius.sm }]}
         />
       ) : (
         <View
           style={[
             styles.image,
             styles.placeholder,
-            { backgroundColor: theme.colors.surface, borderRadius: theme.radii.sm },
+            { backgroundColor: colors.surface, borderRadius: radius.sm },
           ]}
         >
-          <Icon name="restaurant-outline" size={28} color={theme.colors.primary} />
+          <Text style={styles.emoji}>🍽️</Text>
         </View>
       )}
-      <View style={[styles.content, { gap: theme.spacing.xs }]}>
-        <Text
-          style={[styles.title, { color: theme.colors.text }]}
-          numberOfLines={2}
-        >
+      <View style={[styles.content, { gap: spacing.xs }]}>
+        <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
           {recipe.title}
         </Text>
-        <Text style={{ color: theme.colors.textMuted }}>
+        <Text style={{ color: colors.textMuted }}>
           {recipe.durationMin} min
         </Text>
-        <Badge label={DIFFICULTY_LABELS[recipe.difficulty]} />
+        <Badge label={recipe.difficulty} />
       </View>
       {favorite ? (
-        <Icon name="heart" size={20} color={theme.colors.primary} />
+        <Icon name="heart" size={20} color={colors.primary} />
       ) : null}
     </Pressable>
   );
@@ -74,6 +70,7 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', borderWidth: 1 },
   image: { width: 72, height: 72 },
   placeholder: { alignItems: 'center', justifyContent: 'center' },
+  emoji: { fontSize: 28 },
   content: { flex: 1 },
   title: { fontSize: 16, fontWeight: '600' },
 });
