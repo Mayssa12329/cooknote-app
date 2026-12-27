@@ -77,3 +77,9 @@ src/
 
 - **Mayssa** : socle technique (MMKV, VisionCamera, galerie, bootsplash, hash), design system (`ThemeContext`, `Button`, `Text`, `Input`, `AppLayout`), authentification (`Login`, `Register`), liste de courses (`ShoppingScreen`), carnet & scan QR (`JournalScreen`, `JournalNewScreen`, `JournalDetailScreen`, `ScanScreen`), gestion des permissions caméra et états chargement / vide / erreur.
 - **Emna** : navigation typée (`RootNavigator`, `AppTabs`, stacks imbriqués, modale de scan), catalogue JSON (`assets/data/recipes.json`) et `isRecipe`, repository asynchrone (`recipeRepository`, `RecipeNotFoundError`, `SimulatedError`), composants (`Badge`, `SearchBar`, `RecipeCard`, `RatingStars`, `Header`, `RecipeList`), `scaleQuantity`, `validators`, écrans `Discover`, `Category`, `RecipeDetail`, `MyRecipes`, `RecipeForm`, `Profile`.
+
+## Conformité technique
+
+- 100 % hors ligne (aucun `fetch`, `axios` ni appel réseau)
+- TypeScript strict (`strict: true`, `noUncheckedIndexedAccess: true`, zéro `any`)
+- Séparation stricte des couches (`écran → store Zustand → repository / MMKV`)
