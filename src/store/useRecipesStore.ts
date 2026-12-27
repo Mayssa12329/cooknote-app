@@ -6,7 +6,7 @@ import { useShallow } from 'zustand/shallow';
 import * as recipeRepository from '@/repositories/recipeRepository';
 import { zustandStorage } from '@/store/storage';
 import type { RequestStatus } from '@/types';
-import type { Recipe, RecipeDraft } from '@/types/recipe';
+import type { Category, Recipe, RecipeDraft } from '@/types/recipe';
 
 interface RecipesState {
   catalogue: Recipe[];
@@ -16,6 +16,10 @@ interface RecipesState {
 
   /** Charge le catalogue. Le bouton « Réessayer » rappelle la même action. */
   loadCatalogue: () => Promise<void>;
+  /** Accès au repository pour les écrans (ils ne l'appellent jamais directement). */
+  fetchRandom: () => Promise<Recipe>;
+  fetchByCategory: (category: Category) => Promise<Recipe[]>;
+  searchRecipes: (text: string) => Promise<Recipe[]>;
   addRecipe: (userId: string, draft: RecipeDraft) => Recipe;
   updateRecipe: (userId: string, recipeId: string, draft: RecipeDraft) => void;
   deleteRecipe: (userId: string, recipeId: string) => void;
@@ -47,6 +51,10 @@ export const useRecipesStore = create<RecipesState>()(
           });
         }
       },
+
+      fetchRandom: () => recipeRepository.getRandom(),
+      fetchByCategory: category => recipeRepository.getByCategory(category),
+      searchRecipes: text => recipeRepository.search(text),
 
       addRecipe: (userId, draft) => {
         const recipe: Recipe = { ...draft, id: createId(), isUserRecipe: true };
