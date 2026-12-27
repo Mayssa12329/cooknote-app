@@ -6,14 +6,15 @@
  * de dépendre d'une pile de navigation précise.
  */
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon, Text, type IconName } from '@/components/atoms';
+import { Button, Icon, Text, type IconName } from '@/components/atoms';
 import { EmptyState } from '@/components/molecules';
 import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRecipeStore } from '@/store/useRecipeStore';
+import { useShoppingStore } from '@/store/useShoppingStore';
 import { CATEGORY_LABELS, DIFFICULTY_LABELS } from '@/types';
 
 interface Props {
@@ -47,6 +48,7 @@ export function RecipeDetailScreen({ navigation, route }: Props) {
     state => state.favoritesByUser[userId] ?? EMPTY_IDS,
   );
   const toggleFavorite = useRecipeStore(state => state.toggleFavorite);
+  const addToShopping = useShoppingStore(state => state.addFromRecipe);
 
   if (recipe === null) {
     return (
@@ -73,6 +75,14 @@ export function RecipeDetailScreen({ navigation, route }: Props) {
   }
 
   const isFavorite = favorites.includes(recipe.id);
+
+  const handleAddToShopping = () => {
+    addToShopping(userId, recipe);
+    Alert.alert(
+      'Liste de courses',
+      `${recipe.ingredients.length} ingrédient(s) ajouté(s) à votre liste.`,
+    );
+  };
 
   return (
     <AppLayout
@@ -117,6 +127,13 @@ export function RecipeDetailScreen({ navigation, route }: Props) {
         <MetaItem icon="time-outline" label={`${recipe.durationMin} min`} />
         <MetaItem icon="people-outline" label={`${recipe.servings} pers.`} />
       </View>
+
+      <Button
+        label="Ajouter à ma liste de courses"
+        variant="secondary"
+        style={styles.shoppingButton}
+        onPress={handleAddToShopping}
+      />
 
       <Text variant="subtitle" style={styles.section}>
         Ingrédients
@@ -170,6 +187,9 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: 8,
+    marginTop: 16,
+  },
+  shoppingButton: {
     marginTop: 16,
   },
   ingredientRow: {
