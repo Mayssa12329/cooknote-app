@@ -43,7 +43,10 @@ export const useAuthStore = create<AuthState>()(
           });
           return false;
         }
-        set({ status: 'success', currentUser: user });
+        // Le compte est créé, mais l'utilisateur n'est pas connecté
+        // automatiquement : il se connecte ensuite via l'écran de connexion,
+        // qui vérifie les identifiants en base.
+        set({ status: 'success' });
         return true;
       },
 
