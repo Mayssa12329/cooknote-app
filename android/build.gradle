@@ -19,3 +19,11 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+gradle.beforeProject { p ->
+    p.afterEvaluate {
+        if (p.hasProperty('android') && p.android.hasProperty('compileSdkVersion')) {
+            p.android.compileSdkVersion rootProject.ext.compileSdkVersion
+        }
+    }
+}
