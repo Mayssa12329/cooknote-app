@@ -6,24 +6,34 @@ import { RecipeCard } from '@/components/molecules/RecipeCard';
 import { useTheme } from '@/theme/useTheme';
 import type { Recipe } from '@/types/recipe';
 
-interface Props {
+export interface RecipeListProps {
   recipes: Recipe[];
   onPressRecipe: (recipeId: string) => void;
+  favoriteIds?: string[];
   header?: ReactElement;
   emptyMessage?: string;
+  emptyComponent?: ReactElement;
 }
 
 export function RecipeList({
   recipes,
   onPressRecipe,
+  favoriteIds = [],
   header,
   emptyMessage = 'Aucune recette.',
-}: Props) {
+  emptyComponent,
+}: RecipeListProps) {
   const { colors, spacing } = useTheme();
 
   const renderItem = useCallback<ListRenderItem<Recipe>>(
-    ({ item }) => <RecipeCard recipe={item} onPress={onPressRecipe} />,
-    [onPressRecipe],
+    ({ item }) => (
+      <RecipeCard
+        recipe={item}
+        favorite={favoriteIds.includes(item.id)}
+        onPress={onPressRecipe}
+      />
+    ),
+    [favoriteIds, onPressRecipe],
   );
 
   return (
@@ -33,12 +43,15 @@ export function RecipeList({
       renderItem={renderItem}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <Text style={[styles.empty, { color: colors.textMuted }]}>
-          {emptyMessage}
-        </Text>
+        emptyComponent ?? (
+          <Text style={[styles.empty, { color: colors.textMuted }]}>
+            {emptyMessage}
+          </Text>
+        )
       }
       contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     />
   );
 }

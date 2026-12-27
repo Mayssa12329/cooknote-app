@@ -1,24 +1,27 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@/theme/useTheme';
+import { useTheme } from '@/hooks/useTheme';
 
-interface Props {
+export interface HeaderProps {
   title: string;
   subtitle?: string;
   right?: ReactNode;
 }
 
-export function Header({ title, subtitle, right }: Props) {
-  const { colors, spacing } = useTheme();
+export function Header({ title, subtitle, right }: HeaderProps) {
+  const { theme } = useTheme();
 
   return (
     <View
-      style={[styles.row, { paddingVertical: spacing.sm, gap: spacing.md }]}
+      style={[
+        styles.row,
+        { paddingVertical: theme.spacing.sm, gap: theme.spacing.md },
+      ]}
     >
       <View style={styles.texts}>
-        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.title, { color: theme.colors.text }]}>{title}</Text>
         {subtitle !== undefined && (
-          <Text style={{ color: colors.textMuted }}>{subtitle}</Text>
+          <Text style={{ color: theme.colors.textMuted }}>{subtitle}</Text>
         )}
       </View>
       {right}

@@ -1,5 +1,19 @@
-import { CATEGORIES, DIFFICULTIES } from '../types/recipe';
-import type { Category, Difficulty, Ingredient, Recipe } from '../types/recipe';
+/**
+ * Gardes de type (type guards) pour les données non fiables.
+ *
+ * Le catalogue est un fichier JSON embarqué : rien ne garantit à la compilation
+ * qu'il respecte le type `Recipe`. Ces gardes valident le contenu au chargement,
+ * ce qui permet d'écarter proprement une entrée corrompue plutôt que de laisser
+ * une donnée invalide se propager dans l'application.
+ */
+import {
+  CATEGORIES,
+  DIFFICULTIES,
+  type Category,
+  type Difficulty,
+  type Ingredient,
+  type Recipe,
+} from '@/types/recipe';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -14,11 +28,11 @@ function isPositiveNumber(value: unknown): value is number {
 }
 
 export function isCategory(value: unknown): value is Category {
-  return CATEGORIES.some((category) => category === value);
+  return CATEGORIES.some(category => category === value);
 }
 
 export function isDifficulty(value: unknown): value is Difficulty {
-  return DIFFICULTIES.some((difficulty) => difficulty === value);
+  return DIFFICULTIES.some(difficulty => difficulty === value);
 }
 
 export function isIngredient(value: unknown): value is Ingredient {
@@ -47,4 +61,12 @@ export function isRecipe(value: unknown): value is Recipe {
     value.steps.length > 0 &&
     value.steps.every(isNonEmptyString)
   );
+}
+
+/** Valide une liste de recettes et écarte les entrées invalides. */
+export function parseRecipeList(value: unknown): Recipe[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.filter(isRecipe);
 }

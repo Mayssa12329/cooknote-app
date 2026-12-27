@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useTheme } from '@/theme/useTheme';
+import { useTheme } from '@/hooks/useTheme';
 
-interface Props {
+export interface SearchBarProps {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
@@ -12,36 +12,37 @@ export function SearchBar({
   value,
   onChangeText,
   placeholder = 'Rechercher…',
-}: Props) {
-  const { colors, spacing, radius } = useTheme();
+}: SearchBarProps) {
+  const { theme } = useTheme();
 
   return (
     <View
       style={[
         styles.container,
         {
-          backgroundColor: colors.surface,
-          borderRadius: radius.md,
-          paddingHorizontal: spacing.md,
+          backgroundColor: theme.colors.surface,
+          borderRadius: theme.radii.md,
+          paddingHorizontal: theme.spacing.md,
         },
       ]}
     >
       <TextInput
-        style={[styles.input, { color: colors.text }]}
+        style={[styles.input, { color: theme.colors.text }]}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={theme.colors.textMuted}
         autoCorrect={false}
         returnKeyType="search"
       />
       {value.length > 0 && (
         <Pressable
           onPress={() => onChangeText('')}
-          hitSlop={spacing.sm}
+          hitSlop={theme.spacing.sm}
+          accessibilityRole="button"
           accessibilityLabel="Effacer"
         >
-          <Text style={{ color: colors.textMuted }}>✕</Text>
+          <Text style={{ color: theme.colors.textMuted }}>✕</Text>
         </Pressable>
       )}
     </View>

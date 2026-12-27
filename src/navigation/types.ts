@@ -19,7 +19,7 @@ export type DiscoverStackParamList = {
 
 export type MyRecipesStackParamList = {
   MyRecipesList: undefined;
-  RecipeForm: { recipeId?: string } | undefined; // sans id : création
+  RecipeForm: { recipeId?: string } | undefined;
   RecipeDetail: { recipeId: string };
 };
 
@@ -29,7 +29,7 @@ export type ShoppingStackParamList = {
 
 export type JournalStackParamList = {
   JournalList: undefined;
-  JournalNew: { recipeId?: string } | undefined;
+  JournalNew: { recipeId?: string; photoUri?: string } | undefined;
   JournalDetail: { entryId: string };
 };
 

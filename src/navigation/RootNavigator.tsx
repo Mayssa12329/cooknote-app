@@ -1,8 +1,7 @@
-import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useSession } from '@/hooks/useSession';
 import { ScanScreen } from '@/screens/journal/ScanScreen';
 import { ProfileScreen } from '@/screens/profile/ProfileScreen';
+import { useAuthStore } from '@/store/useAuthStore';
 import { AppTabs } from './AppTabs';
 import { AuthStack } from './AuthStack';
 import type { RootStackParamList } from './types';
@@ -10,37 +9,27 @@ import type { RootStackParamList } from './types';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
-  const { isSignedIn } = useSession();
+  const isSignedIn = useAuthStore(state => state.currentUser !== null);
 
   return (
-    <NavigationContainer>
-      <Stack.Navigator>
-        {isSignedIn ? (
-          <>
-            <Stack.Screen
-              name="App"
-              component={AppTabs}
-              options={{ headerShown: false }}
-            />
-            <Stack.Screen
-              name="Profile"
-              component={ProfileScreen}
-              options={{ title: 'Profil' }}
-            />
-            <Stack.Screen
-              name="Scan"
-              component={ScanScreen}
-              options={{ presentation: 'modal', title: 'Scanner' }}
-            />
-          </>
-        ) : (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {isSignedIn ? (
+        <>
+          <Stack.Screen name="App" component={AppTabs} />
           <Stack.Screen
-            name="Auth"
-            component={AuthStack}
-            options={{ headerShown: false }}
+            name="Profile"
+            component={ProfileScreen}
+            options={{ headerShown: true, title: 'Profil' }}
           />
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+          <Stack.Screen
+            name="Scan"
+            component={ScanScreen}
+            options={{ presentation: 'modal', title: 'Scanner' }}
+          />
+        </>
+      ) : (
+        <Stack.Screen name="Auth" component={AuthStack} />
+      )}
+    </Stack.Navigator>
   );
 }

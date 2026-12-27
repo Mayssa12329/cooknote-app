@@ -5,7 +5,15 @@ module.exports = {
       'module-resolver',
       {
         root: ['./'],
-        extensions: ['.ios.js', '.android.js', '.js', '.jsx', '.ts', '.tsx', '.json'],
+        extensions: [
+          '.ios.js',
+          '.android.js',
+          '.js',
+          '.jsx',
+          '.ts',
+          '.tsx',
+          '.json',
+        ],
         alias: { '@': './src' },
       },
     ],

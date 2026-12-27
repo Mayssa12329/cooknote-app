@@ -15,6 +15,10 @@ export function setSimulateErrors(enabled: boolean): void {
   requestCount = 0;
 }
 
+export function isSimulateErrorsEnabled(): boolean {
+  return simulateErrors;
+}
+
 // Le JSON est considéré comme inconnu tant que isRecipe ne l'a pas vérifié.
 function loadCatalogue(): Recipe[] {
   const items: unknown[] = data;

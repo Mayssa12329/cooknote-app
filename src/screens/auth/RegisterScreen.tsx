@@ -1,14 +1,181 @@
-import { Button } from 'react-native';
-import { PlaceholderScreen } from '@/components/molecules/PlaceholderScreen';
+/**
+ * Écran d'inscription (F1).
+ *
+ * Validation champ par champ (nom, e-mail, mot de passe ≥ 8 caractères,
+ * confirmation). Le mot de passe n'est jamais stocké en clair : le store
+ * transmet la valeur au dépôt, qui en calcule un hachage PBKDF2 avant de
+ * l'enregistrer.
+ */
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Button, Input, Text } from '@/components/atoms';
+import { AppLayout } from '@/components/templates';
+import { useTheme } from '@/hooks/useTheme';
 import type { AuthScreenProps } from '@/navigation/types';
+import { useAuthStore } from '@/store/useAuthStore';
+import {
+  MIN_PASSWORD_LENGTH,
+  validateEmail,
+  validateName,
+  validatePassword,
+  validatePasswordConfirmation,
+} from '@/utils/validators';
+
+interface FieldErrors {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmation?: string;
+}
+
+function validateFields(
+  name: string,
+  email: string,
+  password: string,
+  confirmation: string,
+): FieldErrors {
+  const errors: FieldErrors = {};
+  const nameErr = validateName(name);
+  if (nameErr !== null) errors.name = nameErr;
+
+  const emailErr = validateEmail(email);
+  if (emailErr !== null) errors.email = emailErr;
+
+  const passwordErr = validatePassword(password);
+  if (passwordErr !== null) errors.password = passwordErr;
+
+  const confirmErr = validatePasswordConfirmation(password, confirmation);
+  if (confirmErr !== null) errors.confirmation = confirmErr;
+
+  return errors;
+}
 
 export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
+  const { theme } = useTheme();
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+
+  const signUp = useAuthStore(state => state.signUp);
+  const status = useAuthStore(state => state.status);
+  const serverError = useAuthStore(state => state.error);
+  const clearError = useAuthStore(state => state.clearError);
+
+  const isSubmitting = status === 'loading';
+
+  const handleSubmit = async () => {
+    const fieldErrors = validateFields(name, email, password, confirmation);
+    setErrors(fieldErrors);
+    if (Object.keys(fieldErrors).length > 0) {
+      return;
+    }
+    clearError();
+    const created = await signUp({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+    });
+    if (created) {
+      navigation.goBack();
+    }
+  };
+
   return (
-    <PlaceholderScreen title="Inscription">
-      <Button
-        title="Retour à la connexion"
-        onPress={() => navigation.goBack()}
-      />
-    </PlaceholderScreen>
+    <AppLayout title="Créer un compte" scroll keyboardAvoiding>
+      <View style={styles.container}>
+        <Input
+          label="Nom"
+          placeholder="Votre prénom"
+          value={name}
+          error={errors.name}
+          onChangeText={text => {
+            setName(text);
+            setErrors(prev => ({ ...prev, name: undefined }));
+          }}
+          editable={!isSubmitting}
+        />
+
+        <Input
+          label="E-mail"
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          placeholder="vous@exemple.com"
+          value={email}
+          error={errors.email}
+          onChangeText={text => {
+            setEmail(text);
+            setErrors(prev => ({ ...prev, email: undefined }));
+          }}
+          editable={!isSubmitting}
+        />
+
+        <Input
+          label="Mot de passe"
+          placeholder={`Au moins ${MIN_PASSWORD_LENGTH} caractères`}
+          secureTextEntry
+          value={password}
+          error={errors.password}
+          onChangeText={text => {
+            setPassword(text);
+            setErrors(prev => ({ ...prev, password: undefined }));
+          }}
+          editable={!isSubmitting}
+        />
+
+        <Input
+          label="Confirmer le mot de passe"
+          placeholder="••••••••"
+          secureTextEntry
+          value={confirmation}
+          error={errors.confirmation}
+          onChangeText={text => {
+            setConfirmation(text);
+            setErrors(prev => ({ ...prev, confirmation: undefined }));
+          }}
+          editable={!isSubmitting}
+        />
+
+        {serverError !== null ? (
+          <Text variant="caption" color={theme.colors.danger} style={styles.error}>
+            {serverError}
+          </Text>
+        ) : null}
+
+        <Button
+          label="Créer mon compte"
+          loading={isSubmitting}
+          onPress={handleSubmit}
+        />
+
+        <Pressable
+          disabled={isSubmitting}
+          onPress={() => navigation.goBack()}
+          style={styles.footer}
+        >
+          <Text variant="caption" center muted>
+            Déjà inscrit ?{' '}
+            <Text variant="caption" color={theme.colors.primary}>
+              Se connecter
+            </Text>
+          </Text>
+        </Pressable>
+      </View>
+    </AppLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  error: {
+    marginBottom: 12,
+  },
+  footer: {
+    marginTop: 16,
+  },
+});

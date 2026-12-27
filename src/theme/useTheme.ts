@@ -1,7 +1,14 @@
-import { theme } from './theme';
-import type { Theme } from './theme';
+/**
+ * Hook d'accès direct au thème résolu (`colors`, `spacing`, `radius`, `radii`, `typography`).
+ * Compatible avec les composants d'Emna (`useTheme()` -> `Theme`) et le
+ * `ThemeContext` persisté dans MMKV.
+ */
+import { useContext } from 'react';
 
-// Les composants passent par ce hook : seul ce fichier changera avec le ThemeContext.
+import { ThemeContext } from './ThemeContext';
+import { lightTheme, type Theme } from './index';
+
 export function useTheme(): Theme {
-  return theme;
+  const context = useContext(ThemeContext);
+  return context?.theme ?? lightTheme;
 }
