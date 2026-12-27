@@ -14,13 +14,8 @@ import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
 import type { AuthScreenProps } from '@/navigation/types';
 import { useAuthStore } from '@/store/useAuthStore';
-import {
-  MIN_PASSWORD_LENGTH,
-  validateEmail,
-  validateName,
-  validatePassword,
-  validatePasswordConfirmation,
-} from '@/utils/validators';
+
+const MIN_PASSWORD_LENGTH = 8;
 
 interface FieldErrors {
   name?: string;
@@ -36,18 +31,20 @@ function validateFields(
   confirmation: string,
 ): FieldErrors {
   const errors: FieldErrors = {};
-  const nameErr = validateName(name);
-  if (nameErr !== null) errors.name = nameErr;
-
-  const emailErr = validateEmail(email);
-  if (emailErr !== null) errors.email = emailErr;
-
-  const passwordErr = validatePassword(password);
-  if (passwordErr !== null) errors.password = passwordErr;
-
-  const confirmErr = validatePasswordConfirmation(password, confirmation);
-  if (confirmErr !== null) errors.confirmation = confirmErr;
-
+  if (name.trim().length < 2) {
+    errors.name = 'Le nom doit contenir au moins 2 caractères.';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    errors.email = 'Veuillez saisir une adresse e-mail valide.';
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`;
+  }
+  if (confirmation.length === 0) {
+    errors.confirmation = 'Veuillez confirmer le mot de passe.';
+  } else if (confirmation !== password) {
+    errors.confirmation = 'Les deux mots de passe ne correspondent pas.';
+  }
   return errors;
 }
 
