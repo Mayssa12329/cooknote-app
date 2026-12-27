@@ -26,6 +26,18 @@ export type MyRecipesStackParamList = {
   RecipeForm: undefined;
 };
 
+/**
+ * Pile de l'onglet Carnet : liste ➜ nouvelle entrée ➜ détail d'une entrée.
+ * `JournalForm` reçoit, de façon optionnelle, l'identifiant d'une recette déjà
+ * choisie (retour depuis le scan QR) et une photo déjà prise.
+ */
+export type JournalStackParamList = {
+  Journal: undefined;
+  JournalForm: { recipeId?: string; photoUri?: string } | undefined;
+  JournalDetail: { entryId: string };
+  ScanQR: undefined;
+};
+
 export type MainTabParamList = {
   Discover: undefined;
   MyRecipes: undefined;
