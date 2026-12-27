@@ -5,7 +5,7 @@
  * La suppression demande confirmation avant de retirer l'entrée du store.
  */
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React from 'react';
+import React, { useCallback, useLayoutEffect } from 'react';
 import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Icon, Text } from '@/components/atoms';
@@ -27,30 +27,10 @@ export function JournalDetailScreen({ navigation, route }: Props) {
 
   const entry = entries.find(item => item.id === route.params.entryId) ?? null;
 
-  const headerLeft = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Retour"
-      hitSlop={12}
-      onPress={navigation.goBack}
-    >
-      <Icon name="chevron-back" size={24} color={theme.colors.text} />
-    </Pressable>
-  );
-
-  if (entry === null) {
-    return (
-      <AppLayout title="Entrée" headerLeft={headerLeft}>
-        <EmptyState
-          icon="alert-circle-outline"
-          title="Entrée introuvable"
-          description="Cette entrée n’existe plus."
-        />
-      </AppLayout>
-    );
-  }
-
-  const confirmDelete = () => {
+  const confirmDelete = useCallback(() => {
+    if (entry === null) {
+      return;
+    }
     Alert.alert('Supprimer', 'Retirer cette entrée du carnet ?', [
       { text: 'Annuler', style: 'cancel' },
       {
@@ -62,14 +42,15 @@ export function JournalDetailScreen({ navigation, route }: Props) {
         },
       },
     ]);
-  };
+  }, [entry, navigation, removeEntry, userId]);
 
-  return (
-    <AppLayout
-      title={entry.recipeTitle}
-      headerLeft={headerLeft}
-      scroll
-      headerRight={
+  useLayoutEffect(() => {
+    if (entry === null) {
+      return;
+    }
+    navigation.setOptions({
+      title: entry.recipeTitle,
+      headerRight: () => (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Supprimer l’entrée"
@@ -78,8 +59,24 @@ export function JournalDetailScreen({ navigation, route }: Props) {
         >
           <Icon name="trash-outline" size={22} color={theme.colors.danger} />
         </Pressable>
-      }
-    >
+      ),
+    });
+  }, [confirmDelete, entry, navigation, theme.colors.danger]);
+
+  if (entry === null) {
+    return (
+      <AppLayout>
+        <EmptyState
+          icon="alert-circle-outline"
+          title="Entrée introuvable"
+          description="Cette entrée n’existe plus."
+        />
+      </AppLayout>
+    );
+  }
+
+  return (
+    <AppLayout scroll>
       {entry.photoUri.length > 0 ? (
         <Image
           source={{ uri: entry.photoUri }}

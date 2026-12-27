@@ -4,7 +4,7 @@
  * - Sélecteur du nombre de personnes (1 à 8) avec quantités recalculées
  * - Bouton favori + bouton « Ajouter à ma liste de courses »
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -26,7 +26,13 @@ import { CATEGORY_LABELS, DIFFICULTY_LABELS, type Recipe } from '@/types';
 import { formatScaledQuantity } from '@/utils/scaleQuantity';
 
 interface Props {
-  navigation: { goBack: () => void };
+  navigation: {
+    goBack: () => void;
+    setOptions: (options: {
+      title?: string;
+      headerRight?: () => React.ReactNode;
+    }) => void;
+  };
   route: { params: { recipeId: string } };
 }
 
@@ -88,58 +94,15 @@ export function RecipeDetailScreen({ navigation, route }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route.params.recipeId]);
 
-  const headerLeft = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="Retour"
-      hitSlop={12}
-      onPress={navigation.goBack}
-    >
-      <Icon name="chevron-back" size={24} color={theme.colors.text} />
-    </Pressable>
-  );
+  const isFavorite = recipe !== null && favoriteIds.includes(recipe.id);
 
-  if (loading) {
-    return (
-      <AppLayout title="Recette" headerLeft={headerLeft}>
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color={theme.colors.primary} />
-        </View>
-      </AppLayout>
-    );
-  }
-
-  if (recipe === null) {
-    return (
-      <AppLayout title="Recette" headerLeft={headerLeft}>
-        <View style={styles.center}>
-          <EmptyState
-            icon="alert-circle-outline"
-            title="Recette introuvable"
-            description={error ?? "Cette recette n'est plus disponible."}
-          />
-          <Button label="Réessayer" onPress={loadRecipe} />
-        </View>
-      </AppLayout>
-    );
-  }
-
-  const isFavorite = favoriteIds.includes(recipe.id);
-  const hasPhoto = recipe.image.startsWith('file://');
-
-  const handleAddToShopping = () => {
-    addToShopping(userId, recipe, servings);
-    Alert.alert(
-      'Liste de courses',
-      `${recipe.ingredients.length} ingrédient(s) ajouté(s) pour ${servings} personne(s).`,
-    );
-  };
-
-  return (
-    <AppLayout
-      title={recipe.title}
-      headerLeft={headerLeft}
-      headerRight={
+  useLayoutEffect(() => {
+    if (recipe === null) {
+      return;
+    }
+    navigation.setOptions({
+      title: recipe.title,
+      headerRight: () => (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={
@@ -154,9 +117,47 @@ export function RecipeDetailScreen({ navigation, route }: Props) {
             color={theme.colors.primary}
           />
         </Pressable>
-      }
-      scroll
-    >
+      ),
+    });
+  }, [isFavorite, navigation, recipe, theme.colors.primary, toggleFavorite, userId]);
+
+  if (loading) {
+    return (
+      <AppLayout>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+        </View>
+      </AppLayout>
+    );
+  }
+
+  if (recipe === null) {
+    return (
+      <AppLayout>
+        <View style={styles.center}>
+          <EmptyState
+            icon="alert-circle-outline"
+            title="Recette introuvable"
+            description={error ?? "Cette recette n'est plus disponible."}
+          />
+          <Button label="Réessayer" onPress={loadRecipe} />
+        </View>
+      </AppLayout>
+    );
+  }
+
+  const hasPhoto = recipe.image.startsWith('file://');
+
+  const handleAddToShopping = () => {
+    addToShopping(userId, recipe, servings);
+    Alert.alert(
+      'Liste de courses',
+      `${recipe.ingredients.length} ingrédient(s) ajouté(s) pour ${servings} personne(s).`,
+    );
+  };
+
+  return (
+    <AppLayout scroll>
       {hasPhoto ? (
         <Image
           source={{ uri: recipe.image }}

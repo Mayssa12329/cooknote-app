@@ -13,14 +13,18 @@ export function RootNavigator() {
   const isSignedIn = useAuthStore(state => state.currentUser !== null);
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator>
       {isSignedIn ? (
         <>
-          <Stack.Screen name="App" component={AppTabs} />
+          <Stack.Screen
+            name="App"
+            component={AppTabs}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen
             name="Profile"
             component={ProfileScreen}
-            options={{ headerShown: true, title: 'Profil' }}
+            options={{ title: 'Profil' }}
           />
           <Stack.Screen
             name="Scan"
@@ -29,7 +33,11 @@ export function RootNavigator() {
           />
         </>
       ) : (
-        <Stack.Screen name="Auth" component={AuthStack} />
+        <Stack.Screen
+          name="Auth"
+          component={AuthStack}
+          options={{ headerShown: false }}
+        />
       )}
     </Stack.Navigator>
   );
