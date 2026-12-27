@@ -177,7 +177,7 @@ describe('RecipeList', () => {
 
     const card = renderer.root.findByType(RecipeCard);
     await ReactTestRenderer.act(() => {
-      card.props.onPress();
+      card.props.onPress(recipe.id);
     });
     expect(onPressRecipe).toHaveBeenCalledWith('pates-au-thon');
   });

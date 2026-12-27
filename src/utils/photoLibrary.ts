@@ -8,7 +8,7 @@
  *
  * Aucun appel réseau : tout reste local au téléphone.
  */
-import { Directory, File, Paths } from 'expo-file-system';
+import RNFS from 'react-native-fs';
 import {
   launchCamera,
   launchImageLibrary,
@@ -16,8 +16,8 @@ import {
   type ImageLibraryOptions,
 } from 'react-native-image-picker';
 
-/** Sous-dossier de `Paths.document` où sont rangées les photos. */
-const PHOTO_DIRECTORY = 'photos';
+/** Sous-dossier de `RNFS.DocumentDirectoryPath` où sont rangées les photos. */
+const PHOTO_DIRECTORY = `${RNFS.DocumentDirectoryPath}/photos`;
 
 const CAMERA_OPTIONS: CameraOptions = {
   mediaType: 'photo',
@@ -39,44 +39,37 @@ export type PhotoResult =
   | { status: 'cancelled' }
   | { status: 'error'; code?: string; message: string };
 
-/** Dossier des photos, créé au premier besoin. */
-function photosDirectory(): Directory {
-  const directory = new Directory(Paths.document, PHOTO_DIRECTORY);
-  if (!directory.exists) {
-    directory.create({ intermediates: true, idempotent: true });
-  }
-  return directory;
-}
-
-/** Extension à conserver lors de la copie (par défaut `.jpg`). */
 function extensionOf(uri: string): string {
   const match = /\.([a-zA-Z0-9]+)(?:\?.*)?$/.exec(uri);
   const extension = match?.[1];
   return extension === undefined ? '.jpg' : `.${extension.toLowerCase()}`;
 }
 
+function toFilePath(uri: string): string {
+  return uri.startsWith('file://') ? uri.slice('file://'.length) : uri;
+}
+
 /**
  * Copie une photo dans le dossier de documents de l'application et renvoie sa
- * nouvelle URI persistante. En cas d'échec de copie, l'URI d'origine est
- * conservée pour ne pas perdre la photo.
+ * nouvelle URI persistante (`file://...`).
  */
 export async function copyPhotoToDocuments(sourceUri: string): Promise<string> {
   try {
-    const source = new File(sourceUri);
-    const destination = new File(
-      photosDirectory(),
-      `photo_${Date.now()}_${Math.random().toString(36).slice(2, 6)}${extensionOf(
-        sourceUri,
-      )}`,
-    );
-    await source.copy(destination);
-    return destination.uri;
+    const dirExists = await RNFS.exists(PHOTO_DIRECTORY);
+    if (!dirExists) {
+      await RNFS.mkdir(PHOTO_DIRECTORY);
+    }
+    const fileName = `photo_${Date.now()}_${Math.random()
+      .toString(36)
+      .slice(2, 6)}${extensionOf(sourceUri)}`;
+    const destinationPath = `${PHOTO_DIRECTORY}/${fileName}`;
+    await RNFS.copyFile(toFilePath(sourceUri), destinationPath);
+    return `file://${destinationPath}`;
   } catch {
     return sourceUri;
   }
 }
 
-/** Convertit la réponse du sélecteur d'images en `PhotoResult`. */
 async function toResult(
   response: Awaited<ReturnType<typeof launchImageLibrary>>,
 ): Promise<PhotoResult> {
@@ -107,11 +100,9 @@ export async function pickPhoto(): Promise<PhotoResult> {
   return toResult(await launchImageLibrary(LIBRARY_OPTIONS));
 }
 
-/** Indique si l'erreur correspond à un refus de permission caméra/galerie (G7). */
-export function isPermissionError(result: PhotoResult): boolean {
-  if (result.status !== 'error') {
-    return false;
-  }
-  const code = result.code?.toLowerCase() ?? '';
-  return code.includes('permission') || code.includes('denied');
+/** Indique si l'erreur vient d'un refus de permission caméra/galerie. */
+export function isPermissionError(
+  result: Extract<PhotoResult, { status: 'error' }>,
+): boolean {
+  return result.code === 'permission' || result.code === 'camera_unavailable';
 }

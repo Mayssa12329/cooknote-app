@@ -6,19 +6,21 @@
  * transmet la valeur au dépôt, qui en calcule un hachage PBKDF2 avant de
  * l'enregistrer.
  */
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Input, Text } from '@/components/atoms';
 import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
-import type { AuthStackParamList } from '@/navigation/types';
+import type { AuthScreenProps } from '@/navigation/types';
 import { useAuthStore } from '@/store/useAuthStore';
-
-type Props = NativeStackScreenProps<AuthStackParamList, 'SignUp'>;
-
-const MIN_PASSWORD_LENGTH = 8;
+import {
+  MIN_PASSWORD_LENGTH,
+  validateEmail,
+  validateName,
+  validatePassword,
+  validatePasswordConfirmation,
+} from '@/utils/validators';
 
 interface FieldErrors {
   name?: string;
@@ -27,7 +29,6 @@ interface FieldErrors {
   confirmation?: string;
 }
 
-/** Valide chaque champ séparément et renvoie les messages d'erreur associés. */
 function validateFields(
   name: string,
   email: string,
@@ -35,30 +36,22 @@ function validateFields(
   confirmation: string,
 ): FieldErrors {
   const errors: FieldErrors = {};
+  const nameErr = validateName(name);
+  if (nameErr !== null) errors.name = nameErr;
 
-  if (name.trim().length === 0) {
-    errors.name = 'Indiquez votre nom.';
-  }
-  if (email.trim().length === 0) {
-    errors.email = "Indiquez votre e-mail.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    errors.email = 'Adresse e-mail invalide.';
-  }
-  if (password.length === 0) {
-    errors.password = 'Choisissez un mot de passe.';
-  } else if (password.length < MIN_PASSWORD_LENGTH) {
-    errors.password = `Au moins ${MIN_PASSWORD_LENGTH} caractères.`;
-  }
-  if (confirmation.length === 0) {
-    errors.confirmation = 'Confirmez votre mot de passe.';
-  } else if (confirmation !== password) {
-    errors.confirmation = 'Les deux mots de passe ne correspondent pas.';
-  }
+  const emailErr = validateEmail(email);
+  if (emailErr !== null) errors.email = emailErr;
+
+  const passwordErr = validatePassword(password);
+  if (passwordErr !== null) errors.password = passwordErr;
+
+  const confirmErr = validatePasswordConfirmation(password, confirmation);
+  if (confirmErr !== null) errors.confirmation = confirmErr;
 
   return errors;
 }
 
-export function SignUpScreen({ navigation }: Props) {
+export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
   const { theme } = useTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -80,10 +73,12 @@ export function SignUpScreen({ navigation }: Props) {
       return;
     }
     clearError();
-    const created = await signUp({ name: name.trim(), email: email.trim(), password });
+    const created = await signUp({
+      name: name.trim(),
+      email: email.trim(),
+      password,
+    });
     if (created) {
-      // Compte créé : on revient à l'écran de connexion pour que l'utilisateur
-      // saisisse ses identifiants (la connexion vérifie le mot de passe en base).
       navigation.goBack();
     }
   };

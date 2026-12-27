@@ -7,7 +7,7 @@ export interface RecipeCardProps {
   recipe: Recipe;
   /** Affiche un cœur lorsque la recette est en favori. */
   favorite?: boolean;
-  onPress: () => void;
+  onPress: (recipeId: string) => void;
 }
 
 export function RecipeCard({
@@ -22,7 +22,7 @@ export function RecipeCard({
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={onPress}
+      onPress={() => onPress(recipe.id)}
       style={({ pressed }) => [
         styles.card,
         {

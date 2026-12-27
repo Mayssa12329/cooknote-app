@@ -1,91 +1,281 @@
 /**
- * Écran Découvrir : le catalogue de recettes embarqué.
- *
- * Recherche par titre et filtre par catégorie. L'écran ne lit jamais le dépôt
- * ni MMKV : il consomme `useRecipeStore` (catalogue) et `useAuthStore` (session).
+ * Écran Découvrir (F3) :
+ * - Recette du jour (getRandom) avec bouton pour en tirer une autre
+ * - Grille des catégories (FlatList à 2 colonnes) -> CategoryScreen
+ * - Recherche avec debounce (~400 ms) sur titre et ingrédients + filtres difficulté / durée
+ * - États obligatoires : chargement, liste vide, erreur avec Réessayer
  */
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 
-import { Chip, Input } from '@/components/atoms';
-import { EmptyState, RecipeCard } from '@/components/molecules';
+import { Badge, Button, Chip, Icon, Text } from '@/components/atoms';
+import { EmptyState, RecipeCard, SearchBar } from '@/components/molecules';
 import { AppLayout } from '@/components/templates';
+import { useTheme } from '@/hooks/useTheme';
 import { ProfileButton } from '@/navigation/ProfileButton';
-import type { DiscoverStackParamList } from '@/navigation/types';
+import type { DiscoverScreenProps } from '@/navigation/types';
+import * as recipeRepository from '@/repositories/recipeRepository';
 import { useAuthStore } from '@/store/useAuthStore';
-import { useRecipeStore } from '@/store/useRecipeStore';
-import { CATEGORIES, CATEGORY_LABELS, type Category } from '@/types';
+import { useFavoriteIds } from '@/store/useFavoritesStore';
+import { useRecipesStore } from '@/store/useRecipesStore';
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  DIFFICULTIES,
+  DIFFICULTY_LABELS,
+  type Category,
+  type Difficulty,
+  type Recipe,
+} from '@/types';
 
-type Props = NativeStackScreenProps<DiscoverStackParamList, 'Discover'>;
+const DURATION_FILTERS = [
+  { label: 'Toutes', max: null },
+  { label: '≤ 15 min', max: 15 },
+  { label: '≤ 30 min', max: 30 },
+  { label: '≤ 45 min', max: 45 },
+] as const;
 
-/** Séparateur de liste stable, défini hors du composant (pas de recréation). */
 function ItemSeparator() {
   return <View style={styles.separator} />;
 }
 
-export function DiscoverScreen({ navigation }: Props) {
+export function DiscoverScreen({
+  navigation,
+}: DiscoverScreenProps<'Discover'>) {
+  const { theme } = useTheme();
   const userId = useAuthStore(state => state.currentUser?.id ?? '');
-  const catalogue = useRecipeStore(state => state.catalogue);
-  const favoritesByUser = useRecipeStore(state => state.favoritesByUser);
+
+  const catalogue = useRecipesStore(state => state.catalogue);
+  const status = useRecipesStore(state => state.status);
+  const error = useRecipesStore(state => state.error);
+  const loadCatalogue = useRecipesStore(state => state.loadCatalogue);
+  const retry = useRecipesStore(state => state.retry);
+  const favoriteIds = useFavoriteIds(userId);
 
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<Category | null>(null);
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
+  const [maxDuration, setMaxDuration] = useState<number | null>(null);
+  const [dailyRecipe, setDailyRecipe] = useState<Recipe | null>(null);
+  const [dailyLoading, setDailyLoading] = useState(false);
 
-  const favorites = favoritesByUser[userId] ?? [];
+  useEffect(() => {
+    if (status === 'idle') {
+      loadCatalogue();
+    }
+  }, [loadCatalogue, status]);
 
-  const recipes = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+  const pickRandomRecipe = useCallback(async () => {
+    setDailyLoading(true);
+    try {
+      const random = await recipeRepository.getRandom();
+      setDailyRecipe(random);
+    } catch {
+      if (catalogue.length > 0) {
+        const fallback =
+          catalogue[Math.floor(Math.random() * catalogue.length)];
+        if (fallback) {
+          setDailyRecipe(fallback);
+        }
+      }
+    } finally {
+      setDailyLoading(false);
+    }
+  }, [catalogue]);
+
+  useEffect(() => {
+    if (dailyRecipe === null && status === 'success') {
+      pickRandomRecipe();
+    }
+  }, [dailyRecipe, pickRandomRecipe, status]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(query.trim().toLowerCase());
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const openRecipe = useCallback(
+    (recipeId: string) => navigation.navigate('RecipeDetail', { recipeId }),
+    [navigation],
+  );
+
+  const hasActiveFilters =
+    debouncedQuery.length > 0 || difficulty !== null || maxDuration !== null;
+
+  const filteredRecipes = useMemo(() => {
     return catalogue.filter(recipe => {
-      const matchesCategory = category === null || recipe.category === category;
-      const matchesQuery =
-        normalized.length === 0 ||
-        recipe.title.toLowerCase().includes(normalized);
-      return matchesCategory && matchesQuery;
+      if (difficulty !== null && recipe.difficulty !== difficulty) {
+        return false;
+      }
+      if (maxDuration !== null && recipe.durationMin > maxDuration) {
+        return false;
+      }
+      if (debouncedQuery.length === 0) {
+        return true;
+      }
+      const inTitle = recipe.title.toLowerCase().includes(debouncedQuery);
+      const inIngredients = recipe.ingredients.some(ing =>
+        ing.name.toLowerCase().includes(debouncedQuery),
+      );
+      return inTitle || inIngredients;
     });
-  }, [catalogue, category, query]);
+  }, [catalogue, debouncedQuery, difficulty, maxDuration]);
 
-  return (
-    <AppLayout title="Découvrir" headerRight={<ProfileButton />}>
-      <Input
-        placeholder="Rechercher une recette…"
-        autoCorrect={false}
-        returnKeyType="search"
+  if (status === 'loading' && catalogue.length === 0) {
+    return (
+      <AppLayout title="Découvrir" headerRight={<ProfileButton />}>
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+          <Text variant="caption" muted style={styles.loadingText}>
+            Chargement des recettes…
+          </Text>
+        </View>
+      </AppLayout>
+    );
+  }
+
+  if (status === 'error' && catalogue.length === 0) {
+    return (
+      <AppLayout title="Découvrir" headerRight={<ProfileButton />}>
+        <View style={styles.center}>
+          <EmptyState
+            icon="alert-circle-outline"
+            title="Impossible de charger le catalogue"
+            description={error ?? 'Une erreur est survenue.'}
+          />
+          <Button label="Réessayer" onPress={retry} />
+        </View>
+      </AppLayout>
+    );
+  }
+
+  const listHeader = (
+    <View style={styles.headerContent}>
+      <SearchBar
         value={query}
         onChangeText={setQuery}
+        placeholder="Rechercher un plat ou ingrédient…"
       />
 
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={styles.filters}
-        contentContainerStyle={styles.filtersContent}
+        contentContainerStyle={styles.filterRow}
       >
         <Chip
           label="Toutes"
-          selected={category === null}
-          onPress={() => setCategory(null)}
+          selected={difficulty === null}
+          onPress={() => setDifficulty(null)}
         />
-        {CATEGORIES.map(value => (
+        {DIFFICULTIES.map(value => (
           <Chip
             key={value}
-            label={CATEGORY_LABELS[value]}
-            selected={category === value}
-            onPress={() => setCategory(value)}
+            label={DIFFICULTY_LABELS[value]}
+            selected={difficulty === value}
+            onPress={() => setDifficulty(difficulty === value ? null : value)}
+          />
+        ))}
+        {DURATION_FILTERS.slice(1).map(item => (
+          <Chip
+            key={item.label}
+            label={item.label}
+            selected={maxDuration === item.max}
+            onPress={() =>
+              setMaxDuration(maxDuration === item.max ? null : item.max)
+            }
           />
         ))}
       </ScrollView>
 
+      {!hasActiveFilters ? (
+        <>
+          <View style={styles.sectionHeader}>
+            <Text variant="subtitle">Recette du jour</Text>
+            <Pressable
+              onPress={pickRandomRecipe}
+              disabled={dailyLoading}
+              hitSlop={8}
+            >
+              <Text variant="caption" color={theme.colors.primary}>
+                {dailyLoading ? 'Tirage…' : 'Autre recette'}
+              </Text>
+            </Pressable>
+          </View>
+          {dailyRecipe !== null ? (
+            <RecipeCard
+              recipe={dailyRecipe}
+              favorite={favoriteIds.includes(dailyRecipe.id)}
+              onPress={openRecipe}
+            />
+          ) : null}
+
+          <Text variant="subtitle" style={styles.sectionTitle}>
+            Catégories
+          </Text>
+          <FlatList<Category>
+            data={[...CATEGORIES]}
+            keyExtractor={cat => cat}
+            numColumns={2}
+            scrollEnabled={false}
+            columnWrapperStyle={styles.categoryRow}
+            renderItem={({ item }) => (
+              <Pressable
+                onPress={() =>
+                  navigation.navigate('Category', { category: item })
+                }
+                style={({ pressed }) => [
+                  styles.categoryCard,
+                  {
+                    backgroundColor: theme.colors.surface,
+                    borderColor: theme.colors.border,
+                    borderRadius: theme.radii.md,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                <Icon
+                  name="restaurant-outline"
+                  size={20}
+                  color={theme.colors.primary}
+                />
+                <Text variant="subtitle" numberOfLines={1}>
+                  {CATEGORY_LABELS[item]}
+                </Text>
+                <Badge
+                  label={`${catalogue.filter(r => r.category === item).length} recettes`}
+                />
+              </Pressable>
+            )}
+          />
+
+          <Text variant="subtitle" style={styles.sectionTitle}>
+            Toutes les recettes
+          </Text>
+        </>
+      ) : null}
+    </View>
+  );
+
+  return (
+    <AppLayout title="Découvrir" headerRight={<ProfileButton />}>
       <FlatList
-        data={recipes}
+        data={filteredRecipes}
         keyExtractor={recipe => recipe.id}
+        ListHeaderComponent={listHeader}
         renderItem={({ item }) => (
           <RecipeCard
             recipe={item}
-            favorite={favorites.includes(item.id)}
-            onPress={() =>
-              navigation.navigate('RecipeDetail', { recipeId: item.id })
-            }
+            favorite={favoriteIds.includes(item.id)}
+            onPress={openRecipe}
           />
         )}
         ItemSeparatorComponent={ItemSeparator}
@@ -93,10 +283,9 @@ export function DiscoverScreen({ navigation }: Props) {
           <EmptyState
             icon="search-outline"
             title="Aucune recette"
-            description="Essayez un autre mot-clé ou une autre catégorie."
+            description="Essayez un autre mot-clé ou ajustez vos filtres."
           />
         }
-        contentContainerStyle={recipes.length === 0 ? styles.emptyList : null}
         showsVerticalScrollIndicator={false}
       />
     </AppLayout>
@@ -104,18 +293,43 @@ export function DiscoverScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  filters: {
-    flexGrow: 0,
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  loadingText: {
+    marginTop: 8,
+  },
+  headerContent: {
+    gap: 12,
     marginBottom: 12,
   },
-  filtersContent: {
+  filterRow: {
     gap: 8,
     paddingRight: 8,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  sectionTitle: {
+    marginTop: 8,
+  },
+  categoryRow: {
+    gap: 10,
+    marginBottom: 10,
+  },
+  categoryCard: {
+    flex: 1,
+    borderWidth: 1,
+    padding: 12,
+    gap: 6,
+  },
   separator: {
     height: 12,
-  },
-  emptyList: {
-    flexGrow: 1,
   },
 });

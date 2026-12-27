@@ -12,8 +12,9 @@
 import { useEffect, useState } from 'react';
 
 import { useAuthStore } from '@/store/useAuthStore';
+import { useFavoritesStore } from '@/store/useFavoritesStore';
 import { useJournalStore } from '@/store/useJournalStore';
-import { useRecipeStore } from '@/store/useRecipeStore';
+import { useRecipesStore } from '@/store/useRecipesStore';
 import { useShoppingStore } from '@/store/useShoppingStore';
 import { useThemeStore } from '@/store/useThemeStore';
 
@@ -28,7 +29,8 @@ interface PersistedStore {
 const PERSISTED_STORES: PersistedStore[] = [
   useThemeStore,
   useAuthStore,
-  useRecipeStore,
+  useRecipesStore,
+  useFavoritesStore,
   useShoppingStore,
   useJournalStore,
 ];

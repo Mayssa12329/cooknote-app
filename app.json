@@ -1,23 +1,4 @@
 {
   "name": "CookNote",
-  "displayName": "CookNote",
-  "expo": {
-    "name": "CookNote",
-    "slug": "cooknote",
-    "scheme": "cooknote",
-    "version": "0.0.1",
-    "android": {
-      "package": "com.cooknote",
-      "versionCode": 1
-    },
-    "ios": {
-      "bundleIdentifier": "com.cooknote",
-      "buildNumber": "1"
-    },
-    "extra": {
-      "eas": {
-        "projectId": "98b4a9f7-b98b-4890-ae1d-c632f36f4a90"
-      }
-    }
-  }
+  "displayName": "CookNote"
 }

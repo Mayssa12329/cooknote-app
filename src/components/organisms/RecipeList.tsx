@@ -3,29 +3,37 @@ import type { ReactElement } from 'react';
 import { FlatList, StyleSheet, Text } from 'react-native';
 import type { ListRenderItem } from 'react-native';
 import { RecipeCard } from '@/components/molecules/RecipeCard';
-import { useTheme } from '@/hooks/useTheme';
+import { useTheme } from '@/theme/useTheme';
 import type { Recipe } from '@/types/recipe';
 
 export interface RecipeListProps {
   recipes: Recipe[];
   onPressRecipe: (recipeId: string) => void;
+  favoriteIds?: string[];
   header?: ReactElement;
   emptyMessage?: string;
+  emptyComponent?: ReactElement;
 }
 
 export function RecipeList({
   recipes,
   onPressRecipe,
+  favoriteIds = [],
   header,
   emptyMessage = 'Aucune recette.',
+  emptyComponent,
 }: RecipeListProps) {
-  const { theme } = useTheme();
+  const { colors, spacing } = useTheme();
 
   const renderItem = useCallback<ListRenderItem<Recipe>>(
     ({ item }) => (
-      <RecipeCard recipe={item} onPress={() => onPressRecipe(item.id)} />
+      <RecipeCard
+        recipe={item}
+        favorite={favoriteIds.includes(item.id)}
+        onPress={onPressRecipe}
+      />
     ),
-    [onPressRecipe],
+    [favoriteIds, onPressRecipe],
   );
 
   return (
@@ -35,12 +43,15 @@ export function RecipeList({
       renderItem={renderItem}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <Text style={[styles.empty, { color: theme.colors.textMuted }]}>
-          {emptyMessage}
-        </Text>
+        emptyComponent ?? (
+          <Text style={[styles.empty, { color: colors.textMuted }]}>
+            {emptyMessage}
+          </Text>
+        )
       }
-      contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
+      contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
     />
   );
 }

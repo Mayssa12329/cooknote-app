@@ -1,13 +1,20 @@
 module.exports = {
-  presets: ['babel-preset-expo'],
+  presets: ['module:@react-native/babel-preset'],
   plugins: [
     [
       'module-resolver',
       {
-        alias: {
-          '@': './src',
-        },
-        extensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
+        root: ['./'],
+        extensions: [
+          '.ios.js',
+          '.android.js',
+          '.js',
+          '.jsx',
+          '.ts',
+          '.tsx',
+          '.json',
+        ],
+        alias: { '@': './src' },
       },
     ],
   ],

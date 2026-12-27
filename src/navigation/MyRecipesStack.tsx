@@ -9,7 +9,7 @@ const Stack = createNativeStackNavigator<MyRecipesStackParamList>();
 export function MyRecipesStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="MyRecipes" component={MyRecipesScreen} />
+      <Stack.Screen name="MyRecipesList" component={MyRecipesScreen} />
       <Stack.Screen name="RecipeForm" component={RecipeFormScreen} />
       <Stack.Screen name="RecipeDetail" component={RecipeDetailScreen} />
     </Stack.Navigator>

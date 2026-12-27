@@ -5,29 +5,17 @@
  * `signIn` du store `useAuthStore`, qui gère la logique et la persistance.
  * La bascule vers l'application connectée est automatique (RootNavigator).
  */
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Input, Text } from '@/components/atoms';
 import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
-import type { AuthStackParamList } from '@/navigation/types';
+import type { AuthScreenProps } from '@/navigation/types';
 import { useAuthStore } from '@/store/useAuthStore';
+import { validateEmail } from '@/utils/validators';
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'SignIn'>;
-
-function validate(email: string, password: string): string | null {
-  if (email.trim().length === 0 || password.length === 0) {
-    return 'Renseignez votre e-mail et votre mot de passe.';
-  }
-  if (!email.includes('@')) {
-    return 'Adresse e-mail invalide.';
-  }
-  return null;
-}
-
-export function SignInScreen({ navigation }: Props) {
+export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
   const { theme } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,9 +31,13 @@ export function SignInScreen({ navigation }: Props) {
   const error = localError ?? serverError;
 
   const handleSubmit = async () => {
-    const validationError = validate(email, password);
-    if (validationError !== null) {
-      setLocalError(validationError);
+    if (email.trim().length === 0 || password.length === 0) {
+      setLocalError('Renseignez votre e-mail et votre mot de passe.');
+      return;
+    }
+    const emailError = validateEmail(email);
+    if (emailError !== null) {
+      setLocalError(emailError);
       return;
     }
     setLocalError(null);
@@ -110,7 +102,7 @@ export function SignInScreen({ navigation }: Props) {
 
         <Pressable
           disabled={isSubmitting}
-          onPress={() => navigation.navigate('SignUp')}
+          onPress={() => navigation.navigate('Register')}
           style={styles.footer}
         >
           <Text variant="caption" center muted>
@@ -131,8 +123,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   subtitle: {
-    marginBottom: 24,
     marginTop: 8,
+    marginBottom: 24,
   },
   error: {
     marginBottom: 12,

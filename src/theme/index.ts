@@ -18,6 +18,7 @@ export interface Theme {
   colors: Colors;
   spacing: Spacing;
   radii: Radii;
+  radius: Radii;
   typography: Typography;
 }
 
@@ -27,6 +28,7 @@ export const lightTheme: Theme = {
   colors: lightColors,
   spacing,
   radii,
+  radius: radii,
   typography,
 };
 
@@ -36,6 +38,7 @@ export const darkTheme: Theme = {
   colors: darkColors,
   spacing,
   radii,
+  radius: radii,
   typography,
 };
 

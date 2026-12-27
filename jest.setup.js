@@ -51,35 +51,14 @@ jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default,
 );
 
-// Système de fichiers (expo-file-system) : implémentation en mémoire, sans
-// module natif. Les chemins sont reconstruits en `file://…` comme le ferait
-// la vraie librairie.
-jest.mock('expo-file-system', () => {
-  const toUri = part => (typeof part === 'string' ? part : part.uri);
-  class Directory {
-    constructor(...parts) {
-      this.uri = parts.map(toUri).join('/');
-    }
-    get exists() {
-      return true;
-    }
-    create() {}
-  }
-  class File {
-    constructor(...parts) {
-      this.uri = parts.map(toUri).join('/');
-    }
-    copy() {}
-  }
-  return {
-    Directory,
-    File,
-    Paths: {
-      document: { uri: 'file:///documents' },
-      cache: { uri: 'file:///cache' },
-    },
-  };
-});
+// Système de fichiers (react-native-fs) : mock en mémoire, sans module natif.
+jest.mock('react-native-fs', () => ({
+  DocumentDirectoryPath: '/documents',
+  CachesDirectoryPath: '/cache',
+  exists: jest.fn(async () => true),
+  mkdir: jest.fn(async () => {}),
+  copyFile: jest.fn(async () => {}),
+}));
 
 // Sélecteur de photo (caméra / galerie) : renvoie une annulation par défaut.
 jest.mock('react-native-image-picker', () => ({

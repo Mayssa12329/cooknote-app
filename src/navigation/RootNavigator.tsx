@@ -1,6 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useAuthStore } from '@/store/useAuthStore';
+import { ScanScreen } from '@/screens/journal/ScanScreen';
 import { ProfileScreen } from '@/screens/profile/ProfileScreen';
+import { useAuthStore } from '@/store/useAuthStore';
 import { AppTabs } from './AppTabs';
 import { AuthStack } from './AuthStack';
 import type { RootStackParamList } from './types';
@@ -8,20 +9,27 @@ import type { RootStackParamList } from './types';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
-  const currentUser = useAuthStore(state => state.currentUser);
-
-  if (currentUser === null) {
-    return <AuthStack />;
-  }
+  const isSignedIn = useAuthStore(state => state.currentUser !== null);
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="App" component={AppTabs} />
-      <Stack.Screen
-        name="Profile"
-        component={ProfileScreen}
-        options={{ headerShown: true, title: 'Profil' }}
-      />
+      {isSignedIn ? (
+        <>
+          <Stack.Screen name="App" component={AppTabs} />
+          <Stack.Screen
+            name="Profile"
+            component={ProfileScreen}
+            options={{ headerShown: true, title: 'Profil' }}
+          />
+          <Stack.Screen
+            name="Scan"
+            component={ScanScreen}
+            options={{ presentation: 'modal', title: 'Scanner' }}
+          />
+        </>
+      ) : (
+        <Stack.Screen name="Auth" component={AuthStack} />
+      )}
     </Stack.Navigator>
   );
 }

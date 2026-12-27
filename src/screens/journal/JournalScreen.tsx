@@ -6,7 +6,6 @@
  *
  * L'écran ne touche jamais MMKV : il consomme `useJournalStore`.
  */
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
 
@@ -15,19 +14,19 @@ import { EmptyState, RatingStars } from '@/components/molecules';
 import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
 import { ProfileButton } from '@/navigation/ProfileButton';
-import type { JournalStackParamList } from '@/navigation/types';
+import type { JournalScreenProps } from '@/navigation/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useJournalEntries, useJournalStats } from '@/store/useJournalStore';
 import type { JournalEntry } from '@/types';
 import { formatDate } from '@/utils/date';
 
-type Props = NativeStackScreenProps<JournalStackParamList, 'Journal'>;
-
 function ItemSeparator() {
   return <View style={styles.separator} />;
 }
 
-export function JournalScreen({ navigation }: Props) {
+export function JournalScreen({
+  navigation,
+}: JournalScreenProps<'JournalList'>) {
   const { theme } = useTheme();
   const userId = useAuthStore(state => state.currentUser?.id ?? '');
 
@@ -113,7 +112,7 @@ export function JournalScreen({ navigation }: Props) {
       <Button
         label="Nouvelle entrée"
         variant="secondary"
-        onPress={() => navigation.navigate('JournalForm')}
+        onPress={() => navigation.navigate('JournalNew')}
       />
 
       <FlatList

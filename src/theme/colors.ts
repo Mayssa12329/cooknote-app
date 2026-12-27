@@ -15,6 +15,7 @@ export interface Colors {
   border: string;
   danger: string;
   success: string;
+  star: string;
   overlay: string;
 }
 
@@ -30,6 +31,7 @@ export const lightColors: Colors = {
   border: '#E5E7EB',
   danger: '#DC2626',
   success: '#16A34A',
+  star: '#F5A623',
   overlay: 'rgba(0, 0, 0, 0.5)',
 };
 
@@ -45,5 +47,6 @@ export const darkColors: Colors = {
   border: '#2A2E34',
   danger: '#F87171',
   success: '#4ADE80',
+  star: '#FBBF24',
   overlay: 'rgba(0, 0, 0, 0.6)',
 };
