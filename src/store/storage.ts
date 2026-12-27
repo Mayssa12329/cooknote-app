@@ -9,7 +9,7 @@
 import { createMMKV } from 'react-native-mmkv';
 import type { StateStorage } from 'zustand/middleware';
 
-/** Instance MMKV unique de l'application (stockage clé/valeur rapide et persistant). */
+/** Instance MMKV unique de l'application (stockage clé/valeur rapide, local et persistant). */
 export const mmkv = createMMKV({ id: 'cooknote' });
 
 /**
