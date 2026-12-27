@@ -8,6 +8,9 @@
  * - `ThemeProvider` expose le thème clair ou sombre (persisté dans MMKV) ;
  * - `NavigationContainer` porte la navigation React Navigation.
  *
+ * Le bootsplash reste affiché tant que les stores persistés ne sont pas
+ * réhydratés (D8/G2) : on évite un clignotement de l'écran de connexion.
+ *
  * @format
  */
 import {
@@ -16,9 +19,11 @@ import {
   NavigationContainer,
   type Theme as NavigationTheme,
 } from '@react-navigation/native';
-import React from 'react';
+import React, { useEffect } from 'react';
+import BootSplash from 'react-native-bootsplash';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { useHydration } from '@/hooks/useHydration';
 import { useTheme } from '@/hooks/useTheme';
 import { RootNavigator } from '@/navigation';
 import { ThemeProvider } from '@/theme/ThemeContext';
@@ -48,10 +53,19 @@ function AppNavigation() {
 }
 
 function App() {
+  const hydrated = useHydration();
+
+  useEffect(() => {
+    if (hydrated) {
+      // Les données sont prêtes : on peut retirer le bootsplash en douceur.
+      BootSplash.hide({ fade: true });
+    }
+  }, [hydrated]);
+
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AppNavigation />
+        {hydrated ? <AppNavigation /> : null}
       </ThemeProvider>
     </SafeAreaProvider>
   );
