@@ -20,6 +20,7 @@ buildscript {
 
 apply plugin: "com.facebook.react.rootproject"
 
+// Aligne le compileSdkVersion de tous les sous-modules (ex. react-native-image-picker) sur 37.
 gradle.beforeProject { p ->
     p.afterEvaluate {
         if (p.hasProperty('android') && p.android.hasProperty('compileSdkVersion')) {
