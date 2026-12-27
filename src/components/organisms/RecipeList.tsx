@@ -3,10 +3,10 @@ import type { ReactElement } from 'react';
 import { FlatList, StyleSheet, Text } from 'react-native';
 import type { ListRenderItem } from 'react-native';
 import { RecipeCard } from '@/components/molecules/RecipeCard';
-import { useTheme } from '@/theme/useTheme';
+import { useTheme } from '@/hooks/useTheme';
 import type { Recipe } from '@/types/recipe';
 
-interface Props {
+export interface RecipeListProps {
   recipes: Recipe[];
   onPressRecipe: (recipeId: string) => void;
   header?: ReactElement;
@@ -18,11 +18,13 @@ export function RecipeList({
   onPressRecipe,
   header,
   emptyMessage = 'Aucune recette.',
-}: Props) {
-  const { colors, spacing } = useTheme();
+}: RecipeListProps) {
+  const { theme } = useTheme();
 
   const renderItem = useCallback<ListRenderItem<Recipe>>(
-    ({ item }) => <RecipeCard recipe={item} onPress={onPressRecipe} />,
+    ({ item }) => (
+      <RecipeCard recipe={item} onPress={() => onPressRecipe(item.id)} />
+    ),
     [onPressRecipe],
   );
 
@@ -33,11 +35,11 @@ export function RecipeList({
       renderItem={renderItem}
       ListHeaderComponent={header}
       ListEmptyComponent={
-        <Text style={[styles.empty, { color: colors.textMuted }]}>
+        <Text style={[styles.empty, { color: theme.colors.textMuted }]}>
           {emptyMessage}
         </Text>
       }
-      contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
+      contentContainerStyle={{ padding: theme.spacing.lg, gap: theme.spacing.md }}
       keyboardShouldPersistTaps="handled"
     />
   );

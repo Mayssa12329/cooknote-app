@@ -1,26 +1,28 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@/theme/useTheme';
+import { useTheme } from '@/hooks/useTheme';
 
-interface Props {
+export interface BadgeProps {
   label: string;
 }
 
-export function Badge({ label }: Props) {
-  const { colors, spacing, radius } = useTheme();
+export function Badge({ label }: BadgeProps) {
+  const { theme } = useTheme();
 
   return (
     <View
       style={[
         styles.badge,
         {
-          backgroundColor: colors.surface,
-          borderRadius: radius.pill,
-          paddingHorizontal: spacing.sm,
-          paddingVertical: spacing.xs,
+          backgroundColor: theme.colors.surface,
+          borderRadius: theme.radii.pill,
+          paddingHorizontal: theme.spacing.sm,
+          paddingVertical: theme.spacing.xs,
         },
       ]}
     >
-      <Text style={[styles.label, { color: colors.textMuted }]}>{label}</Text>
+      <Text style={[styles.label, { color: theme.colors.textMuted }]}>
+        {label}
+      </Text>
     </View>
   );
 }
