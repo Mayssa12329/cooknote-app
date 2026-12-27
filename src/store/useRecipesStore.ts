@@ -13,6 +13,9 @@ interface RecipesState {
   status: RequestStatus;
   error: string | null;
   userRecipesByUser: Record<string, Recipe[]>;
+  /** Réglage de développement : 1 requête sur 3 échoue (non sauvegardé). */
+  simulateErrors: boolean;
+  setSimulateErrors: (enabled: boolean) => void;
 
   /** Charge le catalogue. Le bouton « Réessayer » rappelle la même action. */
   loadCatalogue: () => Promise<void>;
@@ -39,6 +42,12 @@ export const useRecipesStore = create<RecipesState>()(
       status: 'idle',
       error: null,
       userRecipesByUser: {},
+      simulateErrors: false,
+
+      setSimulateErrors: enabled => {
+        recipeRepository.setSimulateErrors(enabled);
+        set({ simulateErrors: enabled });
+      },
 
       loadCatalogue: async () => {
         set({ status: 'loading', error: null });
