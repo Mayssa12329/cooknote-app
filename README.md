@@ -56,6 +56,14 @@ src/
 | Liste de courses (`Shopping`) | ![Courses](docs/screenshots/08-shopping.png) | Carnet (`Journal`) | ![Carnet](docs/screenshots/09-journal.png) |
 | Nouvelle entrée (`JournalNew`) | ![Nouvelle entrée](docs/screenshots/10-journal-new.png) | Profil & Thème (`Profile`) | ![Profil](docs/screenshots/11-profile.png) |
 
+### Parcours fonctionnels (User Stories)
+
+| Fonctionnalité | Aperçu | Fonctionnalité | Aperçu |
+| :--- | :---: | :--- | :---: |
+| Catégorie (`Entrées`) | ![Catégorie](docs/screenshots/us2-category.png) | Recherche / Filtre vide | ![Recherche vide](docs/screenshots/us2-discover-empty.png) |
+| Portions recalculées (×4) & Favori | ![Portions et favori](docs/screenshots/us2-recipe-detail-scaled.png) | Mes recettes — Favoris | ![Favoris](docs/screenshots/us3-my-recipes-favorites.png) |
+| Courses — Articles cochés (`2/6`) | ![Courses cochées](docs/screenshots/us4-shopping-checked.png) | Profil — Statistiques à jour | ![Profil stats](docs/screenshots/us5-profile-stats.png) |
+
 ## Répartition en binôme
 
 - **Mayssa** : socle technique (MMKV, VisionCamera, galerie, bootsplash, hash), design system (`ThemeContext`, `Button`, `Text`, `Input`, `AppLayout`), authentification (`Login`, `Register`), liste de courses (`ShoppingScreen`), carnet & scan QR (`JournalScreen`, `JournalNewScreen`, `JournalDetailScreen`, `ScanScreen`), gestion des permissions caméra et états chargement / vide / erreur.
