@@ -1,11 +1,11 @@
-/** Espacements et rayons d'arrondi partagés par toute l'interface. */
+/** Espacements et rayons d'arrondi partagés (alignés sur le thème d'Emna). */
 
 export const spacing = {
   xs: 4,
   sm: 8,
-  md: 16,
-  lg: 24,
-  xl: 32,
+  md: 12,
+  lg: 16,
+  xl: 24,
 } as const;
 
 export const radii = {

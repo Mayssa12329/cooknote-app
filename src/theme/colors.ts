@@ -21,14 +21,14 @@ export interface Colors {
 
 export const lightColors: Colors = {
   background: '#FFFFFF',
-  surface: '#F5F6F8',
+  surface: '#F5F5F5',
   card: '#FFFFFF',
-  text: '#1A1D1F',
-  textMuted: '#6B7280',
+  text: '#1F1F1F',
+  textMuted: '#6B6B6B',
   textInverse: '#FFFFFF',
   primary: '#E8590C',
   primaryContrast: '#FFFFFF',
-  border: '#E5E7EB',
+  border: '#E0E0E0',
   danger: '#DC2626',
   success: '#16A34A',
   star: '#F5A623',
