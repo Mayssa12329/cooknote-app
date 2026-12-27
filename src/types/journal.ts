@@ -12,3 +12,6 @@ export interface JournalEntry {
   rating: number;
   comment: string;
 }
+
+/** Une entrée avant attribution de son identifiant (utilisée par le formulaire). */
+export type JournalEntryDraft = Omit<JournalEntry, 'id'>;
