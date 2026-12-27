@@ -23,6 +23,15 @@ Dans un autre terminal (avec un émulateur ou appareil Android connecté) :
 npm run android
 ```
 
+### Build APK Release (Android)
+
+```bash
+cd android
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+```
+
+L'APK généré se trouve dans `android/app/build/outputs/apk/release/app-release.apk`.
+
 ## Vérifications
 
 ```bash
