@@ -18,4 +18,17 @@ buildscript {
     }
 }
 
+// Force toutes les bibliothèques à compiler avec le compileSdk de l'application.
+// Certaines (ex. react-native-image-picker) fixent un compileSdk plus ancien,
+// incompatible avec fbjni qui exige compileSdk >= 36.
+subprojects { subproject ->
+    afterEvaluate {
+        if (subproject.hasProperty("android")) {
+            subproject.android.compileSdkVersion rootProject.ext.compileSdkVersion
+        }
+    }
+}
+
+apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
+
