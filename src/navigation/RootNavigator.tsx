@@ -8,6 +8,7 @@ import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+/** Bascule automatiquement entre le flux public (`Auth`) et le flux privé (`App` + modale `Scan`). */
 export function RootNavigator() {
   const isSignedIn = useAuthStore(state => state.currentUser !== null);
 
