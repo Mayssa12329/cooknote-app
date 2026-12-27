@@ -18,14 +18,13 @@ import { useShallow } from 'zustand/shallow';
 
 import { zustandStorage } from '@/store/storage';
 import type { Recipe, ShoppingItem } from '@/types';
-import { scaleQuantity } from '@/utils/scaleQuantity';
 
 interface ShoppingState {
   /** Articles de courses, par identifiant d'utilisateur. */
   itemsByUser: Record<string, ShoppingItem[]>;
 
   /** Ajoute les ingrédients d'une recette à la liste de courses. */
-  addFromRecipe: (userId: string, recipe: Recipe, servings?: number) => void;
+  addFromRecipe: (userId: string, recipe: Recipe) => void;
   /** Coche ou décoche un article. */
   toggleItem: (userId: string, itemId: string) => void;
   /** Supprime un article. */
@@ -49,14 +48,14 @@ export const useShoppingStore = create<ShoppingState>()(
     (set, get) => ({
       itemsByUser: {},
 
-      addFromRecipe: (userId, recipe, servings = recipe.servings) => {
+      addFromRecipe: (userId, recipe) => {
         const current = get().itemsByUser[userId] ?? [];
         const added: ShoppingItem[] = recipe.ingredients.map(ingredient => ({
           id: createId(),
           recipeId: recipe.id,
           recipeTitle: recipe.title,
           name: ingredient.name,
-          quantity: scaleQuantity(ingredient.quantity, recipe.servings, servings),
+          quantity: ingredient.quantity,
           unit: ingredient.unit,
           checked: false,
         }));

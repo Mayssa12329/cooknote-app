@@ -13,7 +13,16 @@ import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
 import type { AuthScreenProps } from '@/navigation/types';
 import { useAuthStore } from '@/store/useAuthStore';
-import { validateEmail } from '@/utils/validators';
+
+function validate(email: string, password: string): string | null {
+  if (email.trim().length === 0 || password.length === 0) {
+    return 'Renseignez votre e-mail et votre mot de passe.';
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    return 'Veuillez saisir une adresse e-mail valide.';
+  }
+  return null;
+}
 
 export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
   const { theme } = useTheme();
@@ -31,13 +40,9 @@ export function LoginScreen({ navigation }: AuthScreenProps<'Login'>) {
   const error = localError ?? serverError;
 
   const handleSubmit = async () => {
-    if (email.trim().length === 0 || password.length === 0) {
-      setLocalError('Renseignez votre e-mail et votre mot de passe.');
-      return;
-    }
-    const emailError = validateEmail(email);
-    if (emailError !== null) {
-      setLocalError(emailError);
+    const validationError = validate(email, password);
+    if (validationError !== null) {
+      setLocalError(validationError);
       return;
     }
     setLocalError(null);

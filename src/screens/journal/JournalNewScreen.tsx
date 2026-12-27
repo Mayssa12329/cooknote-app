@@ -24,7 +24,7 @@ import { useTheme } from '@/hooks/useTheme';
 import type { JournalScreenProps } from '@/navigation/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useJournalStore } from '@/store/useJournalStore';
-import { useRecipesStore } from '@/store/useRecipesStore';
+import { useRecipeStore } from '@/store/useRecipeStore';
 import { CATEGORY_LABELS, type JournalEntryDraft, type Recipe } from '@/types';
 import { isValidISODate, todayISO } from '@/utils/date';
 import {
@@ -40,9 +40,9 @@ export function JournalNewScreen({
 }: JournalScreenProps<'JournalNew'>) {
   const { theme } = useTheme();
   const userId = useAuthStore(state => state.currentUser?.id ?? '');
-  const catalogue = useRecipesStore(state => state.catalogue);
-  const userRecipesByUser = useRecipesStore(state => state.userRecipesByUser);
-  const getRecipeById = useRecipesStore(state => state.getRecipeById);
+  const catalogue = useRecipeStore(state => state.catalogue);
+  const loadCatalogue = useRecipeStore(state => state.loadCatalogue);
+  const getRecipeById = useRecipeStore(state => state.getRecipeById);
   const addEntry = useJournalStore(state => state.addEntry);
 
   const [recipe, setRecipe] = useState<Recipe | null>(null);
@@ -54,24 +54,27 @@ export function JournalNewScreen({
   const [pickerVisible, setPickerVisible] = useState(false);
   const [query, setQuery] = useState('');
 
-  const availableRecipes = useMemo(
-    () => [...(userRecipesByUser[userId] ?? []), ...catalogue],
-    [catalogue, userRecipesByUser, userId],
-  );
+  useEffect(() => {
+    if (catalogue.length === 0) {
+      loadCatalogue();
+    }
+  }, [catalogue.length, loadCatalogue]);
+
+  const availableRecipes = catalogue;
 
   const scannedRecipeId = route.params?.recipeId;
   useEffect(() => {
     if (scannedRecipeId === undefined) {
       return;
     }
-    const found = getRecipeById(userId, scannedRecipeId);
+    const found = getRecipeById(scannedRecipeId);
     if (found === null) {
       setError(`Identifiant inconnu : ${scannedRecipeId}`);
       return;
     }
     setRecipe(found);
     setError(null);
-  }, [getRecipeById, scannedRecipeId, userId]);
+  }, [getRecipeById, scannedRecipeId]);
 
   const photoFromParams = route.params?.photoUri;
   useEffect(() => {

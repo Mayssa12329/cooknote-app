@@ -22,8 +22,7 @@ import { AppLayout } from '@/components/templates';
 import { useTheme } from '@/hooks/useTheme';
 import type { RootScreenProps } from '@/navigation/types';
 import { RecipeNotFoundError } from '@/repositories/errors';
-import { useAuthStore } from '@/store/useAuthStore';
-import { useRecipesStore } from '@/store/useRecipesStore';
+import { useRecipeStore } from '@/store/useRecipeStore';
 
 type ScannedObjectTypeList = Parameters<typeof useObjectOutput>[0]['types'];
 const SCAN_TYPES: ScannedObjectTypeList = ['qr'];
@@ -41,8 +40,7 @@ export function ScanScreen({ navigation }: RootScreenProps<'Scan'>) {
   const { hasPermission, canRequestPermission, requestPermission } =
     useCameraPermission();
 
-  const userId = useAuthStore(state => state.currentUser?.id ?? '');
-  const fetchRecipeById = useRecipesStore(state => state.fetchRecipeById);
+  const fetchRecipeById = useRecipeStore(state => state.fetchRecipeById);
 
   const handled = useRef(false);
   const [checking, setChecking] = useState(false);
@@ -54,7 +52,7 @@ export function ScanScreen({ navigation }: RootScreenProps<'Scan'>) {
       setChecking(true);
       setScanError(null);
       try {
-        const recipe = await fetchRecipeById(userId, recipeId);
+        const recipe = await fetchRecipeById(recipeId);
         navigation.navigate('App', {
           screen: 'JournalTab',
           params: {
@@ -76,7 +74,7 @@ export function ScanScreen({ navigation }: RootScreenProps<'Scan'>) {
         setChecking(false);
       }
     },
-    [fetchRecipeById, navigation, userId],
+    [fetchRecipeById, navigation],
   );
 
   const onObjectsScanned = useCallback(
