@@ -2,6 +2,17 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Caméra et galerie : utilisées par le carnet (photo d'un plat) et le scan de QR code. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission
+      android:name="android.permission.READ_EXTERNAL_STORAGE"
+      android:maxSdkVersion="32" />
+
+    <!-- La caméra n'est pas indispensable : l'application reste installable sans. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"
@@ -21,6 +32,15 @@
         <intent-filter>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+        <!-- Deep-link du development build : permet d'ouvrir l'app depuis le QR code
+             (cooknote:// et exp+cooknote://). -->
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="cooknote" />
+            <data android:scheme="exp+cooknote" />
         </intent-filter>
       </activity>
     </application>
