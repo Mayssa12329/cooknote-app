@@ -10,6 +10,20 @@ Application mobile **100 % locale** (sans serveur ni appel réseau) pour consult
 - **Thème** : `ThemeContext` + `useTheme` (mode clair / sombre persisté dans MMKV).
 - **Natifs** : `react-native-quick-crypto` (hachage PBKDF2 SHA-256), `react-native-vision-camera` (scan QR `cooknote://recipe/{id}`), `react-native-image-picker` + `react-native-fs` (photos copiées dans le dossier Documents), `react-native-bootsplash` (masqué après réhydratation des stores).
 
+
+### Pourquoi React Navigation (et non Expo Router) ?
+
+- Le projet est en React Native CLI : React Navigation s'y intègre directement, sans dépendre d'Expo.
+- Les navigateurs sont déclarés dans le code (`src/navigation/`), ce qui correspond à l'architecture demandée (`RootNavigator`, `AuthStack`, `AppTabs`, `types.ts`).
+- Les paramètres sont typés avec des `ParamList` : ouvrir `RecipeDetail` sans `recipeId` est une erreur TypeScript.
+
+### Données
+
+- Le catalogue (`assets/data/recipes.json`, 20 recettes, 5 catégories) est validé par `isRecipe` au chargement.
+- Les écrans passent par les stores, qui passent par le repository (Promises, délai simulé de 300 à 800 ms) ou par `persist`.
+- Favoris, recettes personnelles, courses et carnet sont enregistrés par identifiant d'utilisateur.
+- **Profil → Simuler des erreurs** : 1 requête sur 3 échoue, pour montrer le bouton « Réessayer ».
+
 ## Installation et lancement
 
 ```bash
@@ -65,18 +79,12 @@ src/
 | Liste de courses (`Shopping`) | ![Courses](docs/screenshots/08-shopping.png) | Carnet (`Journal`) | ![Carnet](docs/screenshots/09-journal.png) |
 | Nouvelle entrée (`JournalNew`) | ![Nouvelle entrée](docs/screenshots/10-journal-new.png) | Profil & Thème (`Profile`) | ![Profil](docs/screenshots/11-profile.png) |
 
-### Parcours fonctionnels (User Stories)
-
-| Fonctionnalité | Aperçu | Fonctionnalité | Aperçu |
-| :--- | :---: | :--- | :---: |
-| Catégorie (`Entrées`) | ![Catégorie](docs/screenshots/us2-category.png) | Recherche / Filtre vide | ![Recherche vide](docs/screenshots/us2-discover-empty.png) |
-| Portions recalculées (×4) & Favori | ![Portions et favori](docs/screenshots/us2-recipe-detail-scaled.png) | Mes recettes — Favoris | ![Favoris](docs/screenshots/us3-my-recipes-favorites.png) |
-| Courses — Articles cochés (`2/6`) | ![Courses cochées](docs/screenshots/us4-shopping-checked.png) | Profil — Statistiques à jour | ![Profil stats](docs/screenshots/us5-profile-stats.png) |
-
 ## Répartition en binôme
 
 - **Mayssa** : socle technique (MMKV, VisionCamera, galerie, bootsplash, hash), design system (`ThemeContext`, `Button`, `Text`, `Input`, `AppLayout`), authentification (`Login`, `Register`), liste de courses (`ShoppingScreen`), carnet & scan QR (`JournalScreen`, `JournalNewScreen`, `JournalDetailScreen`, `ScanScreen`), gestion des permissions caméra et états chargement / vide / erreur.
-- **Emna** : navigation typée (`RootNavigator`, `AppTabs`, stacks imbriqués, modale de scan), catalogue JSON (`assets/data/recipes.json`) et `isRecipe`, repository asynchrone (`recipeRepository`, `RecipeNotFoundError`, `SimulatedError`), composants (`Badge`, `SearchBar`, `RecipeCard`, `RatingStars`, `Header`, `RecipeList`), `scaleQuantity`, `validators`, écrans `Discover`, `Category`, `RecipeDetail`, `MyRecipes`, `RecipeForm`, `Profile`.
+- **Emna** : navigation typée (stacks imbriqués, onglets, modale de scan), catalogue JSON et `isRecipe`, repository asynchrone et erreurs typées, composants (`Badge`, `SearchBar`, `RecipeCard`, `RatingStars`, `Header`, `RecipeList`), `scaleQuantity` et `validators`, stores des recettes et des favoris, écrans Découvrir, Catégorie, Détail recette, Mes recettes, Formulaire et Profil.
+
+Certains fichiers ont ensuite été ajustés par l'autre membre (thème, style des composants) : le détail est dans l'historique Git (`git log`).
 
 ## Conformité technique
 
