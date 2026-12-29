@@ -4,18 +4,24 @@
  * On scanne un QR code de la forme `cooknote://recipe/{id}`. L'identifiant est
  * vérifié via `useRecipesStore.fetchRecipeById` (qui passe par `recipeRepository.getById`
  * et lève `RecipeNotFoundError` si l'identifiant est inconnu).
+ *
+ * Le scan passe par le Barcode Scanner MLKit de VisionCamera
+ * (`useBarcodeScannerOutput`), qui fonctionne sur iOS et Android — contrairement
+ * à l'Object Output natif de VisionCamera, limité à iOS.
  */
 import { useIsFocused } from '@react-navigation/native';
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, View } from 'react-native';
 import {
   Camera,
-  isScannedCode,
   useCameraDevice,
   useCameraPermission,
-  useObjectOutput,
-  type ScannedObject,
 } from 'react-native-vision-camera';
+import {
+  useBarcodeScannerOutput,
+  type Barcode,
+  type TargetBarcodeFormat,
+} from 'react-native-vision-camera-barcode-scanner';
 
 import { Button, Icon, Text } from '@/components/atoms';
 import { AppLayout } from '@/components/templates';
@@ -24,8 +30,8 @@ import type { RootScreenProps } from '@/navigation/types';
 import { RecipeNotFoundError } from '@/repositories/errors';
 import { useRecipeStore } from '@/store/useRecipeStore';
 
-type ScannedObjectTypeList = Parameters<typeof useObjectOutput>[0]['types'];
-const SCAN_TYPES: ScannedObjectTypeList = ['qr'];
+/** Formats recherchés : uniquement les QR codes. */
+const SCAN_FORMATS: TargetBarcodeFormat[] = ['qr-code'];
 
 /** Extrait l'identifiant de recette d'une URL `cooknote://recipe/{id}`. */
 function parseRecipeId(value: string): string {
@@ -77,25 +83,28 @@ export function ScanScreen({ navigation }: RootScreenProps<'Scan'>) {
     [fetchRecipeById, navigation],
   );
 
-  const onObjectsScanned = useCallback(
-    (objects: ScannedObject[]) => {
+  const onBarcodesScanned = useCallback(
+    (barcodes: Barcode[]) => {
       if (handled.current) {
         return;
       }
-      for (const object of objects) {
-        if (isScannedCode(object) && object.value !== undefined) {
-          handled.current = true;
-          verifyAndNavigate(object.value);
-          return;
-        }
+      const value = barcodes[0]?.rawValue;
+      if (value !== undefined && value.length > 0) {
+        handled.current = true;
+        verifyAndNavigate(value);
       }
     },
     [verifyAndNavigate],
   );
 
-  const objectOutput = useObjectOutput({
-    types: SCAN_TYPES,
-    onObjectsScanned,
+  const onScanError = useCallback((error: Error) => {
+    setScanError(`Erreur de scan : ${error.message}`);
+  }, []);
+
+  const scannerOutput = useBarcodeScannerOutput({
+    barcodeFormats: SCAN_FORMATS,
+    onBarcodeScanned: onBarcodesScanned,
+    onError: onScanError,
   });
 
   const handleRetryScan = () => {
@@ -157,7 +166,7 @@ export function ScanScreen({ navigation }: RootScreenProps<'Scan'>) {
           style={StyleSheet.absoluteFill}
           device={device}
           isActive={isFocused && !checking && scanError === null}
-          outputs={[objectOutput]}
+          outputs={[scannerOutput]}
         />
         {checking ? (
           <View style={styles.overlay}>

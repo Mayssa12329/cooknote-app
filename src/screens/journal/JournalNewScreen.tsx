@@ -2,8 +2,9 @@
  * Formulaire du carnet (F9) : nouvelle entrée.
  *
  * On choisit une recette (dans une liste ou par scan de QR code), une photo
- * (caméra ou galerie), la date, une note de 1 à 5 et un commentaire. La photo
- * est copiée dans le dossier de documents (G5) avant enregistrement.
+ * (prise de vue VisionCamera ou galerie), la date, une note de 1 à 5 et un
+ * commentaire. La photo est copiée dans le dossier de documents (G5) avant
+ * enregistrement.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -30,7 +31,6 @@ import { isValidISODate, todayISO } from '@/utils/date';
 import {
   isPermissionError,
   pickPhoto,
-  takePhoto,
   type PhotoResult,
 } from '@/utils/photoLibrary';
 
@@ -215,7 +215,7 @@ export function JournalNewScreen({
           <Button
             label="Prendre une photo"
             variant="secondary"
-            onPress={async () => handlePhotoResult(await takePhoto())}
+            onPress={() => navigation.navigate('PhotoCapture')}
           />
         </View>
         <View style={styles.flex}>

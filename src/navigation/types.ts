@@ -45,6 +45,7 @@ export type RootStackParamList = {
   App: NavigatorScreenParams<AppTabsParamList>;
   Profile: undefined;
   Scan: undefined;
+  PhotoCapture: undefined;
 };
 
 // Props d'un écran placé dans un onglet : donne aussi accès aux onglets et à la racine.

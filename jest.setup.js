@@ -60,13 +60,12 @@ jest.mock('react-native-fs', () => ({
   copyFile: jest.fn(async () => {}),
 }));
 
-// Sélecteur de photo (caméra / galerie) : renvoie une annulation par défaut.
+// Sélecteur de photo (galerie) : renvoie une annulation par défaut.
 jest.mock('react-native-image-picker', () => ({
-  launchCamera: jest.fn(async () => ({ didCancel: true })),
   launchImageLibrary: jest.fn(async () => ({ didCancel: true })),
 }));
 
-// Caméra / scan de QR : composants et hooks factices, aucun module natif requis.
+// Caméra / photo : composants et hooks factices, aucun module natif requis.
 jest.mock('react-native-vision-camera', () => {
   const React = require('react');
   return {
@@ -77,10 +76,16 @@ jest.mock('react-native-vision-camera', () => {
       canRequestPermission: true,
       requestPermission: jest.fn(),
     }),
-    useObjectOutput: () => ({}),
-    isScannedCode: () => false,
+    usePhotoOutput: () => ({
+      capturePhotoToFile: jest.fn(async () => ({ filePath: '/tmp/cooknote.jpg' })),
+    }),
   };
 });
+
+// Scanner de QR (Barcode Scanner MLKit) : hook factice, aucun module natif requis.
+jest.mock('react-native-vision-camera-barcode-scanner', () => ({
+  useBarcodeScannerOutput: () => ({}),
+}));
 
 // Écran de démarrage (bootsplash) : masquage immédiat, sans natif.
 jest.mock('react-native-bootsplash', () => ({
