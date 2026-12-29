@@ -2,7 +2,7 @@ import React from 'react';
 import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Chip, Button } from '@/components/atoms';
+import { Button } from '@/components/atoms';
 import { RecipeDetailScreen } from '@/screens/discover/RecipeDetailScreen';
 import { useShoppingStore } from '@/store/useShoppingStore';
 import { ThemeProvider } from '@/theme/ThemeContext';
@@ -34,8 +34,10 @@ test('recalcule les quantités et ajoute aux courses', async () => {
   const tree = await render('r-001');
   expect(textsOf(tree)).toContain('Pâtes : 200 g');
 
-  const four = tree.root.findAllByType(Chip).find(chip => chip.props.label === '4');
-  await act(async () => four?.props.onPress());
+  const plus = () =>
+    tree.root.findByProps({ accessibilityLabel: 'Une personne de plus' });
+  await act(async () => plus().props.onPress());
+  await act(async () => plus().props.onPress());
   expect(textsOf(tree)).toContain('Pâtes : 400 g');
 
   const add = tree.root
