@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { PhotoCaptureScreen } from '@/screens/journal/PhotoCaptureScreen';
 import { ScanScreen } from '@/screens/journal/ScanScreen';
 import { ProfileScreen } from '@/screens/profile/ProfileScreen';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -30,6 +31,11 @@ export function RootNavigator() {
             name="Scan"
             component={ScanScreen}
             options={{ presentation: 'modal', title: 'Scanner' }}
+          />
+          <Stack.Screen
+            name="PhotoCapture"
+            component={PhotoCaptureScreen}
+            options={{ presentation: 'modal', title: 'Photo' }}
           />
         </>
       ) : (

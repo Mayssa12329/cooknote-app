@@ -8,7 +8,7 @@ Application mobile **100 % locale** (sans serveur ni appel réseau) pour consult
 - **Navigation** : **React Navigation** (`@react-navigation/native`, `@react-navigation/native-stack`, `@react-navigation/bottom-tabs`) — flux public (`AuthStack`: `Login`, `Register`) et flux privé (`AppTabs` à 4 onglets + piles imbriquées + écrans racines `Profile` et `Scan` en modale).
 - **Gestion d'état & persistance** : **Zustand** (`useAuthStore`, `useRecipesStore`, `useFavoritesStore`, `useShoppingStore`, `useJournalStore`, `useThemeStore`) avec middleware `persist` sur **MMKV** (`react-native-mmkv`), sélecteurs et `useShallow`, données cloisonnées par utilisateur.
 - **Thème** : `ThemeContext` + `useTheme` (mode clair / sombre persisté dans MMKV).
-- **Natifs** : `react-native-quick-crypto` (hachage PBKDF2 SHA-256), `react-native-vision-camera` (scan QR `cooknote://recipe/{id}`), `react-native-image-picker` + `react-native-fs` (photos copiées dans le dossier Documents), `react-native-bootsplash` (masqué après réhydratation des stores).
+- **Natifs** : `react-native-quick-crypto` (hachage PBKDF2 SHA-256), `react-native-vision-camera` + `react-native-vision-camera-barcode-scanner` (prise de vue et scan QR `cooknote://recipe/{id}`), `react-native-image-picker` (sélection dans la galerie) + `react-native-fs` (photos copiées dans le dossier Documents), `react-native-bootsplash` (masqué après réhydratation des stores).
 
 ## Installation et lancement
 

@@ -1,30 +1,25 @@
 /**
- * Photos de l'application : prise de vue, choix dans la galerie et copie dans
- * le dossier de documents (G3, G4, G5).
+ * Photos de l'application : choix dans la galerie et copie dans le dossier de
+ * documents (G4, G5).
+ *
+ * La prise de vue (G3) est gérée par VisionCamera dans `PhotoCaptureScreen` ;
+ * ce module ne couvre que la galerie, pour laquelle VisionCamera n'offre pas
+ * d'équivalent, et la copie persistante des fichiers.
  *
  * La copie dans le dossier de documents est indispensable pour que la photo
- * s'affiche encore après un redémarrage : l'URI renvoyée par la caméra ou la
- * galerie pointe vers un fichier temporaire que le système peut supprimer.
+ * s'affiche encore après un redémarrage : l'URI renvoyée par la galerie pointe
+ * vers un fichier temporaire que le système peut supprimer.
  *
  * Aucun appel réseau : tout reste local au téléphone.
  */
 import RNFS from 'react-native-fs';
 import {
-  launchCamera,
   launchImageLibrary,
-  type CameraOptions,
   type ImageLibraryOptions,
 } from 'react-native-image-picker';
 
 /** Sous-dossier de `RNFS.DocumentDirectoryPath` où sont rangées les photos. */
 const PHOTO_DIRECTORY = `${RNFS.DocumentDirectoryPath}/photos`;
-
-const CAMERA_OPTIONS: CameraOptions = {
-  mediaType: 'photo',
-  saveToPhotos: false,
-  quality: 0.8,
-  includeBase64: false,
-};
 
 const LIBRARY_OPTIONS: ImageLibraryOptions = {
   mediaType: 'photo',
@@ -90,17 +85,12 @@ async function toResult(
   return { status: 'success', uri: await copyPhotoToDocuments(uri) };
 }
 
-/** Prend une photo avec la caméra, puis la copie dans les documents. */
-export async function takePhoto(): Promise<PhotoResult> {
-  return toResult(await launchCamera(CAMERA_OPTIONS));
-}
-
 /** Choisit une photo dans la galerie, puis la copie dans les documents. */
 export async function pickPhoto(): Promise<PhotoResult> {
   return toResult(await launchImageLibrary(LIBRARY_OPTIONS));
 }
 
-/** Indique si l'erreur vient d'un refus de permission caméra/galerie. */
+/** Indique si l'erreur vient d'un refus de permission d'accès aux photos. */
 export function isPermissionError(
   result: Extract<PhotoResult, { status: 'error' }>,
 ): boolean {
