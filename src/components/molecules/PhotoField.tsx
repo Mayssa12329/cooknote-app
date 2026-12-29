@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Image, Linking, PermissionsAndroid, Platform, StyleSheet, View } from 'react-native';
 
 import { Button, Text } from '@/components/atoms';
-import { pickPhoto, takePhoto } from '@/utils/photoLibrary';
+import { CameraModal } from '@/components/molecules/CameraModal';
+import { pickPhoto } from '@/utils/photoLibrary';
 import type { PhotoResult } from '@/utils/photoLibrary';
 
 interface Props {
@@ -22,6 +23,7 @@ async function canUseCamera(): Promise<boolean> {
 export function PhotoField({ uri, onChange }: Props) {
   const [refused, setRefused] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const handle = (result: PhotoResult) => {
     if (result.status === 'success') {
@@ -35,9 +37,7 @@ export function PhotoField({ uri, onChange }: Props) {
   const openCamera = async () => {
     const allowed = await canUseCamera();
     setRefused(!allowed);
-    if (allowed) {
-      handle(await takePhoto());
-    }
+    setCameraOpen(allowed);
   };
 
   return (
@@ -57,6 +57,15 @@ export function PhotoField({ uri, onChange }: Props) {
         </>
       )}
       {error !== null && <Text>{error}</Text>}
+      {cameraOpen && (
+        <CameraModal
+          onClose={() => setCameraOpen(false)}
+          onPhoto={photo => {
+            onChange(photo);
+            setCameraOpen(false);
+          }}
+        />
+      )}
     </View>
   );
 }
