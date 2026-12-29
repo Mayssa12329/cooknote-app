@@ -46,7 +46,6 @@ export function AppTabs() {
         tabBarStyle: {
           backgroundColor: theme.colors.card,
           borderTopColor: theme.colors.border,
-          paddingTop: 6,
         },
         tabBarLabelStyle: styles.tabLabel,
       }}
