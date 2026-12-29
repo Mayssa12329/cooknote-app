@@ -59,7 +59,7 @@ export function ScanScreen({ navigation }: RootScreenProps<'Scan'>) {
       setScanError(null);
       try {
         const recipe = await fetchRecipeById(recipeId);
-        navigation.navigate('App', {
+        navigation.popTo('App', {
           screen: 'JournalTab',
           params: {
             screen: 'JournalNew',

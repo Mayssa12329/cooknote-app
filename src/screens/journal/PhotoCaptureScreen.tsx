@@ -49,7 +49,7 @@ export function PhotoCaptureScreen({
     try {
       const file = await photoOutput.capturePhotoToFile({}, {});
       const uri = await copyPhotoToDocuments(`file://${file.filePath}`);
-      navigation.navigate('App', {
+      navigation.popTo('App', {
         screen: 'JournalTab',
         params: {
           screen: 'JournalNew',
@@ -120,7 +120,7 @@ export function PhotoCaptureScreen({
         <Camera
           style={StyleSheet.absoluteFill}
           device={device}
-          isActive={isFocused && !capturing}
+          isActive={isFocused}
           outputs={[photoOutput]}
         />
         {capturing ? (
